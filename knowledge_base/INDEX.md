@@ -2,7 +2,7 @@
 
 Base doutrinária prioritária da metodologia ANTI LEON: consultar estes livros antes de busca externa, validar artigos/alíquotas na legislação oficial e só então simular.
 
-Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 20 livros.**
+Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 24 livros.**
 
 | Livro | Autor | Arquivo | Páginas | Tamanho do .md | Palavras (aprox.) | Páginas sem texto |
 |---|---|---|---:|---:|---:|---:|
@@ -26,6 +26,10 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 | Investimentos Inteligentes | Gustavo Cerbasi | `investimentos-inteligentes-cerbasi.md` | 298 | 0,55 MB | ~85.201 | 5 |
 | O Almanaque de Naval Ravikant | Eric Jorgenson (compilador) | `almanaque-naval-jorgenson.md` | 240 | 0,30 MB | ~47.104 | 16 |
 | As 48 Leis do Poder | Robert Greene | `48-leis-do-poder-greene.md` | 902 | 1,39 MB | ~223.271 | 7 |
+| Curso Prático de Contabilidade | César Augusto Tibúrcio da Silva e Fernanda Fernandes Rodrigues | `curso-pratico-contabilidade-tiburcio.md` | 1.091 | 1,13 MB | ~168.074 | 61 |
+| Guia Suno de Contabilidade para Investidores | Tiago Reis e Jean Tosetto | `guia-suno-contabilidade-reis.md` | 123 | 0,15 MB | ~21.724 | 11 |
+| Administração Financeira para Pequenas e Médias Empresas | Thiago Souza Araújo | `administracao-financeira-pme-araujo.md` | 116 | 0,12 MB | ~18.269 | 3 |
+| Empreendedores Inteligentes Enriquecem Mais | Gustavo Cerbasi | `empreendedores-inteligentes-cerbasi.md` | 244 | 0,35 MB | ~51.578 | 3 |
 
 ## Para que serve cada um
 
@@ -50,6 +54,11 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 - **Cerbasi — Investimentos Inteligentes:** estratégia de investimento PF (reserva, alocação por idade/risco, rebalanceamento, tributação por produto/prazo). Uso no ANTI LEON: alocação e eficiência tributária da carteira PF. Edição revisada Sextante 2013 — regras tributárias/produtos podem ter mudado; validar antes de recomendar.
 - **Jorgenson — O Almanaque de Naval Ravikant:** riqueza (conhecimento específico, alavancagem código/mídia/capital/trabalho, equity, julgamento) e felicidade. Uso no ANTI LEON: alavancagem, participação societária e riqueza sem sorte, adaptados ao Brasil. Edição Intrínseca 2022 (original 2020) — contexto EUA/tech, não é recomendação financeira.
 - **Greene — As 48 Leis do Poder:** dinâmicas de poder, reputação, dependência e persuasão em leitura histórica. Uso no ANTI LEON: **apenas leitura de ambiente, negociação transparente e defesa contra manipulação** — nunca manipular clientes/parceiros/sócios. Edição Rocco 2017 (digital 2021) — viés histórico/anedótico, não é manual de conduta.
+
+- **Tibúrcio & Fernandes — Curso Prático de Contabilidade:** contabilidade prática completa (lançamentos, demonstrações, análise, tributos sobre vendas/lucro). Uso no ANTI LEON: auditoria de balancete/DRE e conferência do contador. 2ª ed. Atlas 2018 — validar CPCs posteriores, reforma IBS/CBS e fim da Eireli.
+- **Reis & Tosetto — Guia Suno de Contabilidade para Investidores:** leitura de balanço/DRE/DFC e indicadores para investir. Uso no ANTI LEON: roteiro de leitura de demonstrações e red flags. 1ª ed. 2018 — dados/exemplos datados, validar normas e reforma tributária.
+- **Araújo — Administração Financeira para PMEs:** caixa, capital de giro, precificação, crédito e gestão financeira da pequena/média empresa. Uso no ANTI LEON: Dia do CFO, Painel de 5 Números e disciplina PF x PJ. Editora Viseu, ano não confirmado nas páginas extraíveis (referências de 2019/2020) — validar Pix, crédito e reforma IBS/CBS.
+- **Cerbasi — Empreendedores Inteligentes Enriquecem Mais:** inteligência financeira do empreendedor (empresa como investimento, pró-labore x remuneração do capital, capital de giro, ponto de equilíbrio, indicadores). Uso no ANTI LEON: PF x PJ, reserva em duas gavetas e leitura por fases 0–3. Sextante 2016 — pré-Pix, fiscal pouco detalhado; dividendos isentos da época marcados [CONFIRMAR].
 
 ## Essencial (versão pública)
 
@@ -77,5 +86,9 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-cerbasi.md` | Investimentos Inteligentes — Gustavo Cerbasi | ~15,9 KB |
 | `essencial-naval.md` | O Almanaque de Naval Ravikant — Eric Jorgenson | ~19,4 KB |
 | `essencial-greene.md` | As 48 Leis do Poder — Robert Greene | ~18,2 KB |
+| `essencial-tiburcio.md` | Curso Prático de Contabilidade — Tibúrcio & Fernandes | ~19,0 KB |
+| `essencial-suno.md` | Guia Suno de Contabilidade para Investidores — Reis & Tosetto | ~18,2 KB |
+| `essencial-araujo-pme.md` | Administração Financeira para PMEs — Thiago Souza Araújo | ~20,0 KB |
+| `essencial-empreendedores-cerbasi.md` | Empreendedores Inteligentes Enriquecem Mais — Gustavo Cerbasi | ~19,5 KB |
 
-> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
+> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`, `curso-pratico-contabilidade-tiburcio.md`, `guia-suno-contabilidade-reis.md`, `administracao-financeira-pme-araujo.md`, `empreendedores-inteligentes-cerbasi.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
