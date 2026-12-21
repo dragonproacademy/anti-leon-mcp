@@ -2,7 +2,7 @@
 
 Base doutrinária prioritária da metodologia ANTI LEON: consultar estes livros antes de busca externa, validar artigos/alíquotas na legislação oficial e só então simular.
 
-Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 26 livros + 3 materiais oficiais/práticos da Reforma Tributária.**
+Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 26 livros + 3 materiais oficiais/práticos da Reforma Tributária + 3 leis (lei seca).**
 
 ## Livros
 
@@ -50,6 +50,20 @@ Materiais curtos de órgãos/entidades (Receita Federal, SEBRAE, Sistema FIERGS)
 - **Receita Federal — CBS 2027:** CBS substituindo PIS/Cofins em 01/01/2027, alíquota de referência 10,5% / padrão 10,4% em 2027 com IBS 0,1%, cashback, nanoempreendedor e Simples híbrido. Uso no ANTI LEON: cronograma oficial e números de 2027 para simulação. Não menciona split payment — lacuna expressa [CONFIRMAR na lei/regulamentação].
 
 **Divergências/lacunas entre os 3 documentos:** (1) nanoempreendedor: SEBRAE cita teto de R$ 40.500/ano (50% do MEI de R$ 81 mil); Receita cita < R$ 55 mil/ano em 2027 (compatível com MEI de R$ 110 mil) — diferença de base/ano, confirmar na lei vigente. (2) Alíquota plena: só a Receita traz número (CBS referência 10,5%, padrão 10,4% em 2027; teto CBS+IBS 26,5% em 2033); FIERGS e SEBRAE não informam a alíquota-padrão final. (3) Split payment: SEBRAE detalha o efeito no caixa; FIERGS trata como tendência dependente de regulamentação; Receita não menciona. (4) Cronograma-base converge (2026 teste IBS 0,1% + CBS 0,9%; 2027 fim de PIS/Cofins; 2029–2032 ICMS/ISS em queda; 2033 sistema completo). (5) Divergência interna do guia SEBRAE: produtor rural não contribuinte até R$ 3,6 milhões × isenção PF até R$ 2 milhões [CONFIRMAR na LC 214/2025].
+
+## Lei seca
+
+Textos integrais de lei (públicos), normas atualizadas do Portal do Planalto enviadas pelo Alex e convertidas integralmente em 2026-12-21 pelo mesmo método (pdftotext, marcador `<!-- página N -->`, sem corte). É a fonte que prevalece sobre cartilha e doutrina: validar artigo/alíquota aqui antes de simular ou recomendar. Mapa de consulta rápida em `essencial-leis-reforma-ctn.md`. Cache da tool `consultar_legislacao_oficial` semeado em `../cache/` (`CTN_5172.json`, `LC_214_2025.json`, `LC_227_2026.json`, formato JSON de parágrafos) a partir destes PDFs, para consulta offline quando o Planalto estiver inacessível.
+
+| Lei | Arquivo | Páginas | Tamanho do .md | Palavras (aprox.) | Páginas sem texto |
+|---|---|---:|---:|---:|---:|
+| Lei nº 5.172/1966 — Código Tributário Nacional (compilado) | `lei-ctn-5172.md` | 41 | 181.732 bytes | ~22.533 | 0 |
+| Lei Complementar nº 214/2025 — IBS, CBS e Imposto Seletivo (norma atualizada, já com alterações da LC 227/2026) | `lei-lc-214-2025.md` | 298 | 999.419 bytes | ~134.470 | 0 |
+| Lei Complementar nº 227/2026 — CGIBS, processo do IBS, distribuição, transição do ICMS, ITCMD e alterações (CTN, LC 123, LC 214 etc.) | `lei-lc-227-2026.md` | 140 | 462.035 bytes | ~60.933 | 0 |
+
+- **CTN:** normas gerais — legalidade (art. 97), norma antielisiva (art. 116, parágrafo único), responsabilidade pessoal de administradores (art. 135), suspensão da exigibilidade (art. 151), decadência (art. 173) e prescrição (art. 174), garantias/fraude (arts. 183–185-A) e certidões (arts. 201–208). Uso no ANTI LEON: blindagem contra o CARF, defesa e limites da estrutura.
+- **LC 214/2025:** instituição e regras do IBS/CBS (incidência, base, alíquotas de referência, não cumulatividade/créditos, split payment arts. 31–35, Simples híbrido art. 41, § 3º, nanoempreendedor art. 26, IV, reduções de 30%/60%/zero, regimes específicos incl. imóveis arts. 251–270, transição arts. 342–371 e 485–490) e Imposto Seletivo (arts. 409–438). Uso no ANTI LEON: simulação, precificação, crédito B2B e caixa na transição.
+- **LC 227/2026:** CGIBS e processo administrativo do IBS, distribuição da arrecadação, transição do saldo credor de ICMS, normas gerais de ITCMD (arts. 146–164) e alterações no CTN, na LC 123/2006 (Simples) e na LC 214/2025 (art. 174), com vigência escalonada (art. 182). Uso no ANTI LEON: contencioso do IBS, sucessão/holding (ITCMD) e Simples na Reforma.
 
 ## Para que serve cada um
 
@@ -119,5 +133,8 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-cartilha-reforma.md` | Cartilha Reforma Tributária (construção/incorporação) — Sistema FIERGS | ~14,5 KB |
 | `essencial-guia-reforma-pme.md` | Guia Prático Reforma Tributária Pequenos Negócios — SEBRAE | ~14,6 KB |
 | `essencial-receita-cbs.md` | CBS: o que muda a partir de janeiro — Receita Federal | ~14,6 KB |
+| `essencial-leis-reforma-ctn.md` | Lei seca — CTN, LC 214/2025 e LC 227/2026 (mapa de artigos-chave) | ~19,6 KB |
 
 > ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`, `curso-pratico-contabilidade-tiburcio.md`, `guia-suno-contabilidade-reis.md`, `administracao-financeira-pme-araujo.md`, `empreendedores-inteligentes-cerbasi.md`, `curso-direito-trabalho-delgado.md`, `holding-familiar-melo.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice. Os integrais dos 3 materiais oficiais da Reforma (`cartilha-reforma-tributaria.md`, `guia-reforma-pequenos-negocios.md`, `cartilha-receita-cbs-2027.md`) são material público/institucional de divulgação; mesmo assim, por padrão do fluxo, ficam locais até decisão expressa de publicar — os essenciais correspondentes seguem a mesma regra dos demais.
+
+> **Lei seca:** os integrais `lei-ctn-5172.md`, `lei-lc-214-2025.md` e `lei-lc-227-2026.md` são texto de lei (público) e o mapa `essencial-leis-reforma-ctn.md` é nota original — ambos podem ser versionados/publicados no repositório, diferentemente dos livros comerciais acima. Cache JSON em `../cache/` é derivado local para a tool e segue o `.gitignore`.
