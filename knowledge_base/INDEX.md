@@ -2,7 +2,9 @@
 
 Base doutrinária prioritária da metodologia ANTI LEON: consultar estes livros antes de busca externa, validar artigos/alíquotas na legislação oficial e só então simular.
 
-Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 25 livros.**
+Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 25 livros + 3 materiais oficiais/práticos da Reforma Tributária.**
+
+## Livros
 
 | Livro | Autor | Arquivo | Páginas | Tamanho do .md | Palavras (aprox.) | Páginas sem texto |
 |---|---|---|---:|---:|---:|---:|
@@ -31,6 +33,22 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 | Administração Financeira para Pequenas e Médias Empresas | Thiago Souza Araújo | `administracao-financeira-pme-araujo.md` | 116 | 0,12 MB | ~18.269 | 3 |
 | Empreendedores Inteligentes Enriquecem Mais | Gustavo Cerbasi | `empreendedores-inteligentes-cerbasi.md` | 244 | 0,35 MB | ~51.578 | 3 |
 | Curso de Direito do Trabalho | Maurício Godinho Delgado | `curso-direito-trabalho-delgado.md` | 1.776 | 5,64 MB | ~758.102 | 9 |
+
+## Materiais oficiais/práticos da Reforma Tributária
+
+Materiais curtos de órgãos/entidades (Receita Federal, SEBRAE, Sistema FIERGS), convertidos integralmente em 2026-12-21 pelo mesmo método (pdftotext, marcador `<!-- página N -->`). São fonte prática de cronograma e operação — validar sempre contra a LC 214/2025 e a LC 227/2026, pois cartilhas simplificam e podem defasar com regulamentação.
+
+| Material | Órgão/autor | Arquivo | Páginas | Tamanho do .md | Palavras (aprox.) | Páginas sem texto |
+|---|---|---|---:|---:|---:|---:|
+| Reforma Tributária do Consumo — Construção Civil e Incorporação Imobiliária | Sistema FIERGS (CONTEC/CONSIC) | `cartilha-reforma-tributaria.md` | 29 | 42.724 bytes | ~5.796 | 2 (1, 29) |
+| Guia Prático Reforma Tributária — Pequenos Negócios (2ª ed.) | SEBRAE (elaboração Edgard Fernandes) | `guia-reforma-pequenos-negocios.md` | 23 | 31.733 bytes | ~2.774 | 0 |
+| CBS: o que muda no seu dia a dia a partir de janeiro | Receita Federal (atualização indicada: 16/12/2026) | `cartilha-receita-cbs-2027.md` | 8 | 32.123 bytes | ~3.792 | 0 |
+
+- **FIERGS — Cartilha Reforma (construção/incorporação):** regime específico de bens imóveis (LC 214/2025, arts. 251–270), reduções de 50%/70%, redutor de ajuste e social, RET transitório, crédito por empreendimento/CIB, locador PF contribuinte. Uso no ANTI LEON: holding imobiliária, incorporação, locação e ganho de capital na transição. Não trata Simples/MEI nem detalha split payment.
+- **SEBRAE — Guia Pequenos Negócios:** transição 2026–2033, Simples puro × híbrido, split payment/apuração assistida, MEI e nanoempreendedor, alíquotas diferenciadas e Imposto Seletivo. Uso no ANTI LEON: decisão Simples/MEI, B2B × B2C e caixa na transição. Base declarada EC 132/2023 + LC 214/2025 (não cita LC 227/2026) [CONFIRMAR].
+- **Receita Federal — CBS 2027:** CBS substituindo PIS/Cofins em 01/01/2027, alíquota de referência 10,5% / padrão 10,4% em 2027 com IBS 0,1%, cashback, nanoempreendedor e Simples híbrido. Uso no ANTI LEON: cronograma oficial e números de 2027 para simulação. Não menciona split payment — lacuna expressa [CONFIRMAR na lei/regulamentação].
+
+**Divergências/lacunas entre os 3 documentos:** (1) nanoempreendedor: SEBRAE cita teto de R$ 40.500/ano (50% do MEI de R$ 81 mil); Receita cita < R$ 55 mil/ano em 2027 (compatível com MEI de R$ 110 mil) — diferença de base/ano, confirmar na lei vigente. (2) Alíquota plena: só a Receita traz número (CBS referência 10,5%, padrão 10,4% em 2027; teto CBS+IBS 26,5% em 2033); FIERGS e SEBRAE não informam a alíquota-padrão final. (3) Split payment: SEBRAE detalha o efeito no caixa; FIERGS trata como tendência dependente de regulamentação; Receita não menciona. (4) Cronograma-base converge (2026 teste IBS 0,1% + CBS 0,9%; 2027 fim de PIS/Cofins; 2029–2032 ICMS/ISS em queda; 2033 sistema completo). (5) Divergência interna do guia SEBRAE: produtor rural não contribuinte até R$ 3,6 milhões × isenção PF até R$ 2 milhões [CONFIRMAR na LC 214/2025].
 
 ## Para que serve cada um
 
@@ -94,5 +112,8 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-araujo-pme.md` | Administração Financeira para PMEs — Thiago Souza Araújo | ~20,0 KB |
 | `essencial-empreendedores-cerbasi.md` | Empreendedores Inteligentes Enriquecem Mais — Gustavo Cerbasi | ~19,5 KB |
 | `essencial-delgado.md` | Curso de Direito do Trabalho — Maurício Godinho Delgado | ~14,9 KB |
+| `essencial-cartilha-reforma.md` | Cartilha Reforma Tributária (construção/incorporação) — Sistema FIERGS | ~14,5 KB |
+| `essencial-guia-reforma-pme.md` | Guia Prático Reforma Tributária Pequenos Negócios — SEBRAE | ~14,6 KB |
+| `essencial-receita-cbs.md` | CBS: o que muda a partir de janeiro — Receita Federal | ~14,6 KB |
 
-> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`, `curso-pratico-contabilidade-tiburcio.md`, `guia-suno-contabilidade-reis.md`, `administracao-financeira-pme-araujo.md`, `empreendedores-inteligentes-cerbasi.md`, `curso-direito-trabalho-delgado.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
+> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`, `curso-pratico-contabilidade-tiburcio.md`, `guia-suno-contabilidade-reis.md`, `administracao-financeira-pme-araujo.md`, `empreendedores-inteligentes-cerbasi.md`, `curso-direito-trabalho-delgado.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice. Os integrais dos 3 materiais oficiais da Reforma (`cartilha-reforma-tributaria.md`, `guia-reforma-pequenos-negocios.md`, `cartilha-receita-cbs-2027.md`) são material público/institucional de divulgação; mesmo assim, por padrão do fluxo, ficam locais até decisão expressa de publicar — os essenciais correspondentes seguem a mesma regra dos demais.
