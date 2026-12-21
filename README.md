@@ -20,7 +20,8 @@ Enquanto o governo inventa imposto novo com nome bonito e a oposição faz live 
 | **Documento Word** | `.docx` formatado (parecer, minuta, notificação) gerado em `output/` |
 | **Indicadores BCB ao vivo** | Selic, CDI, IPCA acumulado 12m e Dólar PTAX direto da API do Banco Central |
 | **Cache de leis** | Cópia local das leis do Planalto em `cache/` — se o portal cair, a consulta responde do cache com data |
-| **Skill multi-referência** | Guias modulares em `references/` (reforma, holdings/sucessão, leilões/consórcios, Excel/Word) carregados só quando o tema pede |
+| **Skill multi-referência** | Guias modulares em `references/` (reforma, holdings/sucessão, leilões/consórcios, Excel/Word + módulo CFO) carregados só quando o tema pede |
+| **CFO Pessoal / Family Office Digital** | Torre de controle para quem começa do zero: motor de estágios Fases 0–3, onboarding Raio-X + Plano de 90 Dias, Dia do CFO mensal, auditoria de contador/BPO e mensagens prontas de delegação |
 | **Persona ANTI LEON** | Prompt pronto com postura capitalista, pró-mercado e foco 100% em elisão fiscal legal |
 | **Base de conhecimento local** | Seus livros, PDFs e documentos em `knowledge_base/` têm prioridade nas respostas |
 
@@ -161,18 +162,24 @@ Depois, digite `/mcp` no chat (ou clique em **Refresh** no menu de MCP Servers d
 - **Valide antes de afirmar:** peça ao agente para confirmar artigo e alíquota com `consultar_legislacao_oficial` antes de qualquer recomendação. Opinião sem lei é só barulho.
 - **Planilha é entregável:** gere o `.xlsx`, ajuste as premissas nas células de entrada e apresente o comparativo. As fórmulas são vivas.
 - **Saída organizada:** planilhas geradas caem em `output/` e já estão no `.gitignore` — dado de cliente não vai para o Git.
+- **Começando do zero?** Peça o onboarding Raio-X: 6 dados, classificação na Fase 0–3 e Plano de 90 Dias. O ANTI LEON bloqueia estrutura fora da sua fase (holding sem patrimônio é queimar caixa).
+- **Dia do CFO:** 1× por mês, jogue extratos/DRE/guias e saia com o Painel de 5 Números, o valor exato do aporte e as mensagens prontas para contador/advogado/banco — delegação sem ficar cego.
 
 ## 📁 Estrutura do projeto
 
 ```text
 anti-leon-mcp/
 ├── server.py            # Servidor MCP (FastMCP) com 7 tools + persona
-├── SKILL.md             # Persona, triagem 5 variáveis, Blindagem CARF, Raio-X
+├── SKILL.md             # Persona, triagem, Blindagem CARF, Raio-X, CFO/Family Office
 ├── references/          # Guias modulares da skill
 │   ├── reforma_ibs_cbs.md      # LC 214/227, reduções, split, Simples híbrido
 │   ├── holdings_sucessao.md    # Holding, ITBI/ITCMD, offshore, acordo de sócios
 │   ├── leiloes_consorcios.md   # Arrematação, CET consórcio, ativos isentos
-│   └── excel_word_pro.md       # Padrões de entregáveis Excel/Word
+│   ├── excel_word_pro.md       # Padrões de entregáveis Excel/Word
+│   ├── motor_estagios.md       # CFO: Fases 0-3, marcos e bloqueios por fase
+│   ├── auditoria_contador_bpo.md # CFO: auditar contador/BPO, Painel de 5 Números
+│   ├── dia_do_cfo.md           # CFO: onboarding Raio-X, rotina mensal, trimestral
+│   └── delegacao_pronta.md     # CFO: mensagens prontas contador/advogado/banco
 ├── requirements.txt     # mcp<2, httpx, openpyxl, beautifulsoup4, pypdf, python-docx
 ├── knowledge_base/      # Livros/documentos (integrais locais; essenciais no Git)
 ├── cache/               # Cópias locais das leis do Planalto (ignorado pelo Git)
