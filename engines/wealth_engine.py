@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from . import financial_math
 
-__all__ = ["projetar_patrimonio", "patrimonio_final", "aporte_necessario"]
+__all__ = ["aporte_necessario", "patrimonio_final", "projetar_patrimonio"]
 
 
 def projetar_patrimonio(

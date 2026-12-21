@@ -14,11 +14,14 @@ Como funciona:
 - Tokenização sem acentos/minúsculas (``normalize_text``), tokens
   ``[a-z0-9]+`` com 2+ caracteres, stopwords básicas do português
   removidas da consulta e dos trechos.
-- Pré-filtro de performance: quando há índice SQLite, só os chunks cujo
-  ``texto_norm`` contém ao menos um termo da consulta (``LIKE`` com OR)
-  viram candidatos; sem índice, os arquivos são extraídos na hora
-  (``scan_library``/``extract_file``, como o fallback de ``search.py``)
-  e o mesmo pré-filtro é aplicado em Python.
+- Pré-filtro de performance (PERF-003): quando há índice SQLite com
+  FTS5, os candidatos vêm de ``MATCH`` com OR entre os termos,
+  ordenados por ``bm25`` e cortados por ``LIMIT`` (teto proporcional
+  ao ``limite`` pedido); sem FTS5, ``LIKE`` com OR e o mesmo ``LIMIT``.
+  A projeção dos candidatos não traz o texto original — ele é buscado
+  só para o top-K final. Sem índice, os arquivos são extraídos na
+  hora (``scan_library``/``extract_file``, como o fallback de
+  ``search.py``) e o mesmo pré-filtro é aplicado em Python.
 - TF sublinear (``1 + ln(tf)``), IDF suavizado estilo scikit-learn
   (``ln((1 + N) / (1 + df)) + 1``) calculado sobre o conjunto de
   candidatos, vetor da consulta com o mesmo IDF e cosseno entre o
@@ -48,7 +51,7 @@ from pathlib import Path
 
 from .citations import format_citation
 from .extractors import extract_file, scan_library
-from .indexer import build_index, connect_index, resolve_paths
+from .indexer import build_index, connect_index, index_has_fts5, resolve_paths
 from .metadata import load_index_metadata, normalize_text
 from .ranking import make_excerpt
 
@@ -75,8 +78,9 @@ STOPWORDS_PT = frozenset({
     "lhe", "lhes", "me", "te", "vos", "os", "as", "lo", "la",
 })
 
+# Projeção dos candidatos: sem ``c.texto`` (original só p/ o top-K).
 _CAMPOS = (
-    "c.arquivo, c.ordem, c.texto, c.texto_norm, c.secao, c.secao_norm, "
+    "c.id, c.arquivo, c.ordem, c.texto_norm, c.secao, "
     "c.pagina, c.pagina_tipo, c.localizacao, "
     "d.extensao, d.titulo, d.autor, d.ano, d.editora, d.isbn, "
     "d.fonte_metadados"
@@ -97,8 +101,13 @@ def _tf_sublinear(contagem: int) -> float:
 
 
 def _ranquear(candidatos: list[dict], termos_consulta: list[str],
-              limite: int) -> list[dict]:
-    """TF-IDF/cosseno real sobre os candidatos (dicts com texto_norm)."""
+              limite: int) -> list[tuple[float, dict]]:
+    """TF-IDF/cosseno sobre os candidatos; devolve o top-K pontuado.
+
+    Retorna ``[(score, candidato)]`` já ordenado — a montagem do
+    resultado (com trecho do texto original) é de
+    :func:`_montar_resultados`, para o texto só ser buscado p/ o top-K.
+    """
     if not candidatos or not termos_consulta:
         return []
 
@@ -128,7 +137,7 @@ def _ranquear(candidatos: list[dict], termos_consulta: list[str],
         return []
 
     pontuados: list[tuple[float, dict]] = []
-    for candidato, contagem in zip(candidatos, contagens):
+    for candidato, contagem in zip(candidatos, contagens, strict=True):
         if not contagem:
             continue
         produto = sum(
@@ -158,8 +167,14 @@ def _ranquear(candidatos: list[dict], termos_consulta: list[str],
         )
     )
 
+    return pontuados[:limite]
+
+
+def _montar_resultados(pontuados: list[tuple[float, dict]],
+                       termos_consulta: list[str]) -> list[dict]:
+    """Monta os dicts de retorno (trecho do texto ORIGINAL + citação)."""
     resultados = []
-    for score, c in pontuados[:limite]:
+    for score, c in pontuados:
         resultado = {
             "arquivo": c["arquivo"],
             "extensao": c.get("extensao"),
@@ -174,7 +189,7 @@ def _ranquear(candidatos: list[dict], termos_consulta: list[str],
             "secao": c.get("secao"),
             "localizacao": c.get("localizacao"),
             "trecho": make_excerpt(
-                c.get("texto") or "", list(consulta_tf), []
+                c.get("texto") or "", list(dict.fromkeys(termos_consulta)), []
             ),
             "score": score,
             "score_semantico": score,
@@ -185,12 +200,43 @@ def _ranquear(candidatos: list[dict], termos_consulta: list[str],
     return resultados
 
 
-def _candidatos_do_indice(indice: Path,
-                          termos: list[str]) -> list[dict] | None:
+def _preencher_textos(indice: Path,
+                      pontuados: list[tuple[float, dict]]) -> None:
+    """Busca o texto original só dos candidatos do top-K (por id)."""
+    sem_texto = [c for _score, c in pontuados if not c.get("texto")]
+    ids = [c["id"] for c in sem_texto if c.get("id") is not None]
+    if not ids:
+        return
+    try:
+        conn = connect_index(indice, criar=False)
+    except sqlite3.Error:
+        return
+    try:
+        marcadores = ",".join("?" * len(ids))
+        # SEC-004: só placeholders "?" gerados por contagem; valores
+        # vão como parâmetros ligados — sem interpolação de dados.
+        linhas = conn.execute(
+            f"SELECT id, texto FROM chunks WHERE id IN ({marcadores})",  # nosec B608
+            ids,
+        ).fetchall()
+    except sqlite3.Error:
+        return
+    finally:
+        conn.close()
+    textos = {linha["id"]: linha["texto"] for linha in linhas}
+    for c in sem_texto:
+        c["texto"] = textos.get(c.get("id")) or ""
+
+
+def _candidatos_do_indice(indice: Path, termos: list[str],
+                          limite: int) -> list[dict] | None:
     """Chunks candidatos via índice; None se ausente/vazio/ilegível.
 
-    Pré-filtro: ``texto_norm LIKE`` com OR entre os termos (termos são
-    ``[a-z0-9]+``, sem curingas de LIKE). Lista vazia significa índice
+    Pré-filtro (PERF-003): FTS5 ``MATCH`` com OR + ``ORDER BY bm25``
+    quando disponível; senão ``LIKE`` com OR. Ambos com ``LIMIT``
+    (teto proporcional ao ``limite``) e projeção sem o texto original.
+    Termos são ``[a-z0-9]+`` (sem curingas de LIKE nem sintaxe FTS) e
+    vão sempre como parâmetros ligados. Lista vazia significa índice
     populado sem nenhum termo em comum — resposta legítima, sem fallback.
     """
     if not indice.is_file():
@@ -211,18 +257,38 @@ def _candidatos_do_indice(indice: Path,
         ).fetchone()[0]
         if not total:
             return None
+        teto = min(max(limite * 100, 1000), 5000)
+        if index_has_fts5(conn):
+            consulta_fts = " OR ".join(f'"{termo}"*' for termo in termos)
+            try:
+                # SEC-004: _CAMPOS é constante interna; consulta e teto
+                # são parâmetros ligados — sem interpolação de dados.
+                linhas = conn.execute(
+                    f"SELECT {_CAMPOS} FROM chunks_fts "  # nosec B608
+                    "JOIN chunks c ON c.id = chunks_fts.rowid "
+                    "JOIN documents d ON d.arquivo = c.arquivo "
+                    "WHERE chunks_fts MATCH ? "
+                    "ORDER BY bm25(chunks_fts) LIMIT ?",
+                    [consulta_fts, teto],
+                ).fetchall()
+                return [dict(linha) for linha in linhas]
+            except sqlite3.Error:
+                pass  # cai para o LIKE abaixo
         condicoes = " OR ".join("c.texto_norm LIKE ?" for _ in termos)
+        # SEC-004: _CAMPOS/condicoes são só constantes e placeholders
+        # "?"; os termos vão como parâmetros ligados.
         linhas = conn.execute(
-            f"SELECT {_CAMPOS} FROM chunks c "
+            f"SELECT {_CAMPOS} FROM chunks c "  # nosec B608
             "JOIN documents d ON d.arquivo = c.arquivo "
-            f"WHERE {condicoes}",
-            [f"%{termo}%" for termo in termos],
+            f"WHERE {condicoes} ORDER BY c.arquivo, c.ordem LIMIT ?",
+            [*(f"%{termo}%" for termo in termos), teto],
         ).fetchall()
         return [dict(linha) for linha in linhas]
     except sqlite3.Error:
         return None
     finally:
         conn.close()
+
 
 
 def _candidatos_extracao_direta(base: Path,
@@ -284,7 +350,9 @@ def pesquisar_semantico(consulta: str, limite: int = 5, base_dir=None,
 
     if atualizar_indice:
         build_index(base, indice)
-    candidatos = _candidatos_do_indice(indice, sorted(set(termos)))
+    candidatos = _candidatos_do_indice(indice, sorted(set(termos)), limite)
     if candidatos is None:
         candidatos = _candidatos_extracao_direta(base, termos)
-    return _ranquear(candidatos, termos, limite)
+    pontuados = _ranquear(candidatos, termos, limite)
+    _preencher_textos(indice, pontuados)
+    return _montar_resultados(pontuados, termos)

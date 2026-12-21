@@ -34,7 +34,7 @@ def _formatar_valor(valor) -> str:
 def extract_xlsx(path: Path, arquivo_rel: str) -> ExtractedDocument:
     doc = ExtractedDocument(arquivo=arquivo_rel, extensao=path.suffix.lower())
     try:
-        from openpyxl import load_workbook
+        from openpyxl import load_workbook  # type: ignore[import-untyped]
 
         # Duas leituras: fórmulas como escritas e valores em cache.
         wb_formulas = load_workbook(

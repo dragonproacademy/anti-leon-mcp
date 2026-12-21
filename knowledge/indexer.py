@@ -2,26 +2,40 @@
 
 - Padrões: base ``<projeto>/knowledge_base`` e índice
   ``<projeto>/cache/knowledge_index/library.sqlite3``.
-- Incremental: arquivo com mesmo checksum/tamanho/mtime não é reextraído.
+- Incremental: arquivo com mesmo tamanho+``mtime_ns`` não é reextraído
+  nem re-hasheado (PERF-001: o SHA-256 só é calculado na extração e
+  fica gravado em ``documents.checksum``; a auditoria de integridade
+  por hash é papel de ``knowledge.integrity``, não do caminho quente).
 - Reconstrução (``rebuild=True``) apaga só as tabelas do índice; nenhum
   arquivo da biblioteca é tocado, nunca.
 - Sem FTS5 no SQLite, o índice guarda o texto normalizado e a busca cai
   para varredura textual (LIKE) — mesmo resultado, mais lento.
+- PERF-006 (schema v2): o FTS5 é *external-content*
+  (``content='chunks'``) — guarda só o índice invertido, sem duplicar
+  ``texto_norm``; a cópia única vive em ``chunks`` (necessária ao
+  fallback LIKE e ao ranking) e triggers mantêm o FTS em sincronia.
+  Índice v1 (FTS com cópia própria) é migrado no lugar: troca-se só a
+  tabela FTS e ela é reconstruída a partir de ``chunks``, sem
+  reextrair documento algum, com ``VACUUM`` para devolver o espaço da
+  cópia eliminada. O índice é derivado reconstruível; o acervo, não.
 - Importar este módulo não indexa nada; indexação só via ``build_index``.
 """
 
 from __future__ import annotations
 
 import sqlite3
+from contextlib import suppress
 from pathlib import Path
 
 from .extractors import extract_file, scan_library
-from .metadata import load_index_metadata, normalize_text, sha256_file
+from .metadata import load_index_metadata, normalize_text
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE_DIR = _PROJECT_ROOT / "knowledge_base"
 DEFAULT_INDEX_PATH = _PROJECT_ROOT / "cache" / "knowledge_index" / "library.sqlite3"
 DEFAULT_INVENTORY_PATH = _PROJECT_ROOT / "cache" / "inventario_inicial.sha256"
+
+SCHEMA_VERSION = 2
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT);
@@ -52,6 +66,35 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE INDEX IF NOT EXISTS idx_chunks_arquivo ON chunks(arquivo);
 """
 
+# FTS5 external-content: o rowid do FTS é o id do chunk; sem coluna
+# chunk_id e sem segunda cópia de texto_norm (PERF-006).
+_FTS_DDL = (
+    "CREATE VIRTUAL TABLE chunks_fts "
+    "USING fts5(texto_norm, content='chunks', content_rowid='id')"
+)
+_TRIGGERS_DDL = """
+CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
+    INSERT INTO chunks_fts(rowid, texto_norm)
+    VALUES (new.id, new.texto_norm);
+END;
+CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks BEGIN
+    INSERT INTO chunks_fts(chunks_fts, rowid, texto_norm)
+    VALUES ('delete', old.id, old.texto_norm);
+END;
+CREATE TRIGGER IF NOT EXISTS chunks_au AFTER UPDATE ON chunks BEGIN
+    INSERT INTO chunks_fts(chunks_fts, rowid, texto_norm)
+    VALUES ('delete', old.id, old.texto_norm);
+    INSERT INTO chunks_fts(rowid, texto_norm)
+    VALUES (new.id, new.texto_norm);
+END;
+"""
+_DROP_FTS = (
+    "DROP TRIGGER IF EXISTS chunks_ai;"
+    "DROP TRIGGER IF EXISTS chunks_ad;"
+    "DROP TRIGGER IF EXISTS chunks_au;"
+    "DROP TABLE IF EXISTS chunks_fts;"
+)
+
 
 def resolve_paths(base_dir=None, index_path=None) -> tuple[Path, Path]:
     base = Path(base_dir) if base_dir is not None else DEFAULT_BASE_DIR
@@ -59,15 +102,36 @@ def resolve_paths(base_dir=None, index_path=None) -> tuple[Path, Path]:
     return base, indice
 
 
-def _fts5_disponivel(conn: sqlite3.Connection) -> bool:
+def _definicao_fts(conn: sqlite3.Connection) -> str | None:
+    linha = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='chunks_fts'"
+    ).fetchone()
+    return linha[0] if linha else None
+
+
+def _preparar_fts5(conn: sqlite3.Connection) -> tuple[bool, bool]:
+    """Garante o FTS5 external-content; devolve ``(fts5, migrou)``.
+
+    ``migrou=True`` quando um FTS v1 (com cópia própria de
+    ``texto_norm``) foi substituído — o chamador faz ``VACUUM`` para
+    reaver o espaço. FTS recém-criado sobre ``chunks`` já populado é
+    reconstruído a partir da tabela (external-content nasce vazio).
+    Sem módulo FTS5 no SQLite, devolve ``(False, False)``.
+    """
+    definicao = _definicao_fts(conn)
+    if definicao is not None and "content=" in definicao:
+        conn.executescript(_TRIGGERS_DDL)
+        return True, False
+    migrou = definicao is not None
     try:
-        conn.execute(
-            "CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts "
-            "USING fts5(texto_norm, chunk_id UNINDEXED)"
-        )
-        return True
+        conn.executescript(_DROP_FTS)
+        conn.execute(_FTS_DDL)
     except sqlite3.Error:
-        return False
+        return False, False
+    conn.executescript(_TRIGGERS_DDL)
+    if conn.execute("SELECT EXISTS(SELECT 1 FROM chunks)").fetchone()[0]:
+        conn.execute("INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')")
+    return True, migrou
 
 
 def connect_index(index_path: Path, *, criar: bool = True) -> sqlite3.Connection:
@@ -89,42 +153,70 @@ def index_has_fts5(conn: sqlite3.Connection) -> bool:
 
 
 def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
-                usar_fts5: bool = True) -> dict:
+                usar_fts5: bool = True,
+                limite_documentos: int | None = None) -> dict:
     """Indexa (incrementalmente) a biblioteca e devolve estatísticas.
 
     ``usar_fts5=False`` força o modo sem FTS5 (fallback textual) — útil
     para testar o fallback e para ambientes sem FTS5.
-    Retorno: dict com ``total``, ``indexados`` (extraídos nesta rodada),
-    ``reutilizados`` (inalterados, não reprocessados), ``removidos_do_indice``
-    (sumiram da base; só saem do índice), ``sem_texto``, ``falhas``,
-    ``ignorados``, ``fts5``, ``base_dir`` e ``index_path``.
+    ``limite_documentos=N`` processa no máximo os ``N`` primeiros
+    documentos do scan (``None`` ou ``0`` = sem limite, convenção do
+    chamador em ``server.py``); com scan truncado, documentos fora do
+    recorte **não** são removidos do índice. ``N < 0`` levanta
+    ``ValueError``.
+    Retorno: dict com ``total`` (documentos considerados nesta rodada),
+    ``total_scan`` (documentos encontrados na base),
+    ``limite_documentos`` (efetivo, ``None`` se sem limite),
+    ``truncado``, ``indexados`` (extraídos nesta rodada),
+    ``reutilizados`` (inalterados, não reprocessados),
+    ``removidos_do_indice`` (sumiram da base; só saem do índice),
+    ``sem_texto``, ``falhas``, ``ignorados``, ``fts5``,
+    ``schema_version``, ``schema_migrado``, ``base_dir`` e
+    ``index_path``.
     """
+    if limite_documentos is not None and limite_documentos < 0:
+        raise ValueError(
+            f"limite_documentos deve ser >= 0; recebido {limite_documentos!r}"
+        )
+    limite = int(limite_documentos) if limite_documentos else None
     base, indice = resolve_paths(base_dir, index_path)
     conn = connect_index(indice)
     try:
         if rebuild:
             conn.executescript(
-                "DROP TABLE IF EXISTS chunks_fts;"
-                "DROP TABLE IF EXISTS chunks;"
+                _DROP_FTS
+                + "DROP TABLE IF EXISTS chunks;"
                 "DROP TABLE IF EXISTS documents;"
                 "DROP TABLE IF EXISTS meta;"
             )
         conn.executescript(_SCHEMA)
-        fts5 = _fts5_disponivel(conn) if usar_fts5 else False
-        if not usar_fts5:
-            conn.execute("DROP TABLE IF EXISTS chunks_fts")
-        conn.execute(
-            "INSERT INTO meta(chave, valor) VALUES('fts5', ?) "
-            "ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor",
-            ("1" if fts5 else "0",),
-        )
-        conn.execute(
-            "INSERT INTO meta(chave, valor) VALUES('base_dir', ?) "
-            "ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor",
-            (str(base),),
-        )
+        if usar_fts5:
+            fts5, schema_migrado = _preparar_fts5(conn)
+        else:
+            conn.executescript(_DROP_FTS)
+            fts5, schema_migrado = False, False
+        for chave, valor in (
+            ("fts5", "1" if fts5 else "0"),
+            ("base_dir", str(base)),
+            ("schema_version", str(SCHEMA_VERSION)),
+        ):
+            conn.execute(
+                "INSERT INTO meta(chave, valor) VALUES(?, ?) "
+                "ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor",
+                (chave, valor),
+            )
+        conn.commit()
+        if schema_migrado:
+            # Devolve ao SO o espaço da cópia de texto_norm do FTS v1.
+            # VACUUM fora de transação; falha (ex.: lock) não invalida
+            # a migração — o espaço fica na freelist p/ reuso.
+            with suppress(sqlite3.Error):
+                conn.execute("VACUUM")
 
-        arquivos, ignorados = scan_library(base)
+        arquivos_scan, ignorados = scan_library(base)
+        total_scan = len(arquivos_scan)
+        arquivos = arquivos_scan[:limite] if limite is not None else arquivos_scan
+        truncado = len(arquivos) < total_scan
         metadados_indice = load_index_metadata(base)
         existentes = {
             linha["arquivo"]: linha
@@ -142,11 +234,12 @@ def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
             vistos.add(rel)
             stat = caminho.stat()
             anterior = existentes.get(rel)
+            # PERF-001: tamanho+mtime_ns iguais => reutiliza sem
+            # re-hashear o arquivo inteiro a cada rodada.
             if (
                 anterior is not None
                 and anterior["tamanho"] == stat.st_size
                 and anterior["mtime_ns"] == stat.st_mtime_ns
-                and anterior["checksum"] == sha256_file(caminho)
             ):
                 reutilizados += 1
                 continue
@@ -157,11 +250,7 @@ def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
             if extra is not None:
                 doc.metadata.preencher_ausentes(extra)
 
-            if fts5:
-                conn.execute(
-                    "DELETE FROM chunks_fts WHERE chunk_id IN "
-                    "(SELECT id FROM chunks WHERE arquivo = ?)", (rel,)
-                )
+            # Triggers mantêm o FTS external-content em sincronia.
             conn.execute("DELETE FROM chunks WHERE arquivo = ?", (rel,))
             conn.execute(
                 "INSERT INTO documents VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
@@ -181,32 +270,25 @@ def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
                     doc.checksum, doc.tamanho, doc.mtime_ns, len(doc.chunks),
                 ),
             )
-            for chunk in doc.chunks:
-                cursor = conn.execute(
-                    "INSERT INTO chunks(arquivo, ordem, texto, texto_norm, "
-                    "secao, secao_norm, pagina, pagina_tipo, localizacao) "
-                    "VALUES (?,?,?,?,?,?,?,?,?)",
+            conn.executemany(
+                "INSERT INTO chunks(arquivo, ordem, texto, texto_norm, "
+                "secao, secao_norm, pagina, pagina_tipo, localizacao) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                [
                     (
                         rel, chunk.ordem, chunk.texto, chunk.texto_norm,
                         chunk.secao,
                         normalize_text(chunk.secao) if chunk.secao else None,
                         chunk.pagina, chunk.pagina_tipo, chunk.localizacao,
-                    ),
-                )
-                if fts5:
-                    conn.execute(
-                        "INSERT INTO chunks_fts(texto_norm, chunk_id) VALUES (?, ?)",
-                        (chunk.texto_norm, cursor.lastrowid),
                     )
+                    for chunk in doc.chunks
+                ],
+            )
             indexados += 1
 
-        removidos = sorted(set(existentes) - vistos)
+        # Scan truncado não prova ausência: nada é removido do índice.
+        removidos = [] if truncado else sorted(set(existentes) - vistos)
         for rel in removidos:
-            if fts5:
-                conn.execute(
-                    "DELETE FROM chunks_fts WHERE chunk_id IN "
-                    "(SELECT id FROM chunks WHERE arquivo = ?)", (rel,)
-                )
             conn.execute("DELETE FROM chunks WHERE arquivo = ?", (rel,))
             conn.execute("DELETE FROM documents WHERE arquivo = ?", (rel,))
 
@@ -223,6 +305,9 @@ def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
             "base_dir": str(base),
             "index_path": str(indice),
             "total": len(arquivos),
+            "total_scan": total_scan,
+            "limite_documentos": limite,
+            "truncado": truncado,
             "indexados": indexados,
             "reutilizados": reutilizados,
             "removidos_do_indice": removidos,
@@ -230,6 +315,8 @@ def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
             "falhas": falhas,
             "ignorados": ignorados,
             "fts5": fts5,
+            "schema_version": SCHEMA_VERSION,
+            "schema_migrado": schema_migrado,
         }
     finally:
         conn.close()

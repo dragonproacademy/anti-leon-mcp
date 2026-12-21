@@ -102,15 +102,15 @@ class TestValuation(unittest.TestCase):
         self.assertEqual(r["faixa_enterprise_value"]["mediana"], 1_500_000)
 
     def test_validacoes(self):
-        base = dict(
-            receita_anual=1_000_000,
-            ebitda_anual=200_000,
-            multiplo_receita=2,
-            multiplo_ebitda=5,
-            fluxo_caixa_livre_anual=100_000,
-            crescimento_anual=0.05,
-            taxa_desconto_anual=0.12,
-        )
+        base = {
+            "receita_anual": 1_000_000,
+            "ebitda_anual": 200_000,
+            "multiplo_receita": 2,
+            "multiplo_ebitda": 5,
+            "fluxo_caixa_livre_anual": 100_000,
+            "crescimento_anual": 0.05,
+            "taxa_desconto_anual": 0.12,
+        }
         for alteracao in [
             {"receita_anual": -1},
             {"multiplo_receita": 0},

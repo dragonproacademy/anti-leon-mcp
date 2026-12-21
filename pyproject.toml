@@ -1,0 +1,53 @@
+# ANTI LEON MCP — metadados e configuração de ferramentas (CI-001).
+# A instalação de runtime continua sendo `pip install -r requirements.txt`
+# (snapshot exato em requirements.lock); este arquivo concentra ruff/mypy.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anti-leon-mcp"
+version = "3.2.0"
+description = "ANTI LEON — inteligência tributária, blindagem patrimonial e engenharia financeira (servidor MCP)"
+requires-python = ">=3.12"
+dependencies = [
+    # mcp>=1.2.0,<2: FastMCP mudou na v2 — não atualizar sem ajustar o código.
+    "mcp>=1.2.0,<2",
+    "httpx>=0.27.0",
+    "openpyxl>=3.1.5",
+    "beautifulsoup4>=4.12.3",
+    "pypdf>=4.2.0",
+    "python-docx>=1.1.0",
+    "defusedxml>=0.7.1",
+]
+
+[tool.setuptools]
+py-modules = ["server"]
+
+[tool.setuptools.packages.find]
+include = ["knowledge*", "engines*"]
+
+[tool.ruff]
+target-version = "py312"
+# 100 colunas: o código usa docstrings/comentários longos em pt-BR;
+# E501 fica ignorado de propósito (documentado) para o lint focar em
+# erro real (F) e import (I), sem gerar centenas de falsos positivos.
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+# O CI roda `mypy server.py` (entrypoint). knowledge/ e engines/ têm
+# tipagem parcial própria; seguir os imports sem bloquear o CI neles.
+[[tool.mypy.overrides]]
+module = ["knowledge.*", "engines.*"]
+ignore_errors = true
+follow_imports = "skip"

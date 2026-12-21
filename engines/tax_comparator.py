@@ -15,7 +15,7 @@ Premissas estruturais (não negociáveis dentro do cálculo):
 
 from __future__ import annotations
 
-__all__ = ["carga_efetiva", "comparar_regimes", "comparar_cargas"]
+__all__ = ["carga_efetiva", "comparar_cargas", "comparar_regimes"]
 
 _CHAVES_REGIME = {
     "nome",

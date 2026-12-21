@@ -1,5 +1,8 @@
-import asyncio, inspect, unittest
+import inspect
+import unittest
+
 import server
+
 
 class TestLegadas(unittest.TestCase):
     def test_assinaturas(self):

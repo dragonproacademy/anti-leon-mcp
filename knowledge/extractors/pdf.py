@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from pathlib import Path
 
 from ..metadata import (
@@ -34,10 +35,12 @@ def extract_pdf(path: Path, arquivo_rel: str) -> ExtractedDocument:
 
         leitor = PdfReader(str(path))
         if leitor.is_encrypted:
-            try:
+            # SEC-005/SIM105: tenta só a senha vazia (PDF protegido
+            # contra cópia, sem senha de abertura). Falha é esperada
+            # p/ PDF com senha real: segue e a extração registra
+            # sem_texto/erro — nunca tenta adivinhar senha.
+            with suppress(Exception):
                 leitor.decrypt("")
-            except Exception:
-                pass
         try:
             info = leitor.metadata
         except Exception:

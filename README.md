@@ -8,7 +8,7 @@ O **ANTI LEON** é um servidor **MCP (Model Context Protocol)** local que transf
 
 Enquanto o governo inventa imposto novo com nome bonito e a oposição faz live indignada, o ANTI LEON faz o que importa: **número, lei e fluxo de caixa**. Sem sonegação, sem achismo e sem recomendação sem fonte: contador, BPO e advogado entram como terceiros auditados e gerenciados — execução delegada, auditoria e decisão com você.
 
-**Versão 3.1 (Etapa 5)** — Método LEÃO, biblioteca privada indexada (FTS5), engenharia econômica expandida (34 tools: regimes, holding, leilão, consórcio, valuation, cenários, capital de giro, patrimônio, PF×PJ, folha, precificação, dashboard), busca semântica local TF-IDF e OCR opcional. Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
+**Versão 3.2.0** — Método LEÃO, biblioteca privada indexada (FTS5), engenharia econômica expandida (34 tools: regimes, holding, leilão, consórcio, valuation, cenários, capital de giro, patrimônio, PF×PJ, folha, precificação, dashboard), busca semântica local TF-IDF e OCR opcional. A 3.2.0 é a release de correções da auditoria sobre a Etapa 5 (3.1): validação de entrada, erros estruturados, cache de legislação com TTL, confinamento do OCR e suíte de testes que roda em clone limpo, sem binários de fixture (detalhe no `CHANGELOG.md`). Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -34,7 +34,7 @@ Toda análise relevante passa por quatro letras, com profundidade proporcional a
 | **Radar de notícias fiscais** | Monitora Reuters, Valor Econômico e InfoMoney via Google News RSS (contexto, não fundamento) |
 | **Simulador da Reforma Tributária** | Impacto do IVA Dual (IBS + CBS), créditos B2B, Split Payment e diferença mensal/anual no caixa |
 | **Planilha Excel dinâmica** | `.xlsx` com fórmulas vivas: mudou a premissa, o impacto recalcula sozinho |
-| **Biblioteca privada (RAG local)** | Busca nos livros/documentos de `knowledge_base/` (`.md`, `.txt`, `.pdf`) e devolve o trecho com arquivo e página |
+| **Biblioteca privada (RAG local)** | Busca nos livros/documentos de `knowledge_base/` (9 extensões: `.md`, `.markdown`, `.txt`, `.pdf`, `.docx`, `.xlsx`, `.xlsm`, `.csv`, `.tsv`) e devolve o trecho com arquivo e página/seção |
 | **Biblioteca indexada (FTS5)** | Catálogo, índice de busca reconstruível, pesquisa doutrinária ranqueada, cruzamento doutrina × legislação e verificação de integridade do acervo |
 | **Engenharia econômica** | Economia anual líquida, payback, ROI, VPL, custo da inércia, faturamento equivalente e placar do caixa |
 | **Documento Word** | `.docx` formatado (parecer, minuta, notificação) gerado em `output/` |
@@ -62,7 +62,8 @@ Guia completo em `references/engenharia_economica.md`.
 
 - O acervo (`knowledge_base/`) reúne livros convertidos integralmente, materiais oficiais/práticos, lei seca e notas "essencial" originais, inventariados em `knowledge_base/INDEX.md`.
 - **Preservação absoluta:** o acervo se lê, cataloga e indexa — não se edita, apaga ou reorganiza sem ordem expressa do dono. O índice **FTS5** é derivado e reconstruível; se ele corromper, reconstrói-se o índice, nunca se mexe no acervo (`references/integridade_acervo.md`, `docs/knowledge_indexing.md`).
-- **Direitos autorais:** livros integrais ficam **somente na máquina local**; não são versionados em repositório público nem enviados a terceiros. Circulam notas originais, lei seca (texto público), referências e citações curtas atribuídas.
+- **Formatos suportados (9 extensões):** `.md`, `.markdown`, `.txt`, `.pdf`, `.docx`, `.xlsx`, `.xlsm`, `.csv`, `.tsv`. PDF sem texto é reportado como necessitando OCR (nunca inventa conteúdo); DOCX/XLSX/CSV/TSV citam seção/aba/célula ou linha/coluna quando não há página física — página nunca é inventada.
+- **Direitos autorais e o que é versionado (decisão do dono):** o `knowledge_base/` **versionado** contém apenas as notas "essencial" originais e a lei seca (texto público) — decisão expressa do dono do projeto. Livros integrais ficam **somente na máquina local**; não são versionados em repositório público nem enviados a terceiros. Circulam notas originais, lei seca, referências e citações curtas atribuídas.
 - **Privacidade — leia isto:** os arquivos moram localmente, mas os **trechos recuperados** numa consulta são devolvidos ao agente e podem ser enviados ao **provedor do modelo de linguagem** que o opera, sujeitos aos termos desse provedor/plano. Não coloque no acervo documento que não possa circular nesse fluxo sem decisão consciente. Detalhe em `docs/knowledge_privacy.md`.
 - Migração e backup seguem cópia verificada com hashes: `docs/knowledge_migration.md` e `docs/backup_restore.md`.
 
@@ -73,6 +74,13 @@ Guia completo em `references/engenharia_economica.md`.
 - **Tools novas** (econômicas/conhecimento): taxas em **fração** — `0.105` = 10,5%, `0.28` = 28%.
 - **Tools legadas**: parâmetros com sufixo **`_pct`** em **pontos percentuais** — `10.5` = 10,5%, `28.0` = 28%.
 - Ao encadear uma tool na outra, converta (`fração = pct / 100`) e confira a ordem de grandeza. Defaults de alíquota das tools legadas são **premissas de cenário**, não alíquota oficial: confirme ano, regime, ente e redução na lei vigente antes de precificar ou recomendar.
+
+### Erros estruturados e limites normalizados
+
+- **Sucesso** mantém os tipos legados: `str` (markdown) ou `dict`, conforme a tool; as assinaturas das 7 tools legadas não mudam.
+- **Erro** é estruturado: `{"sucesso": False, "tool": "<nome>", "erro": "<mensagem>"}`. Exceção: a validação de entrada de `simular_reforma_tributaria` e `gerar_planilha_simulador_excel` levanta `ValueError` com mensagem clara (negativo, `NaN`/`inf` e alíquota `_pct` fora de 0–100 são recusados, não simulados).
+- **Resultado vazio não é erro:** nenhum trecho/notícia localizado continua sendo `str` explicando a ausência — nada é inventado para preencher.
+- **Limites são normalizados:** parâmetro `limite` de resultados é limitado ao intervalo [1, 50]; `gerar_documento_word` aceita no máximo 200.000 caracteres de conteúdo e nunca gera extensão dupla (`parecer.docx` continua `parecer.docx`); `extrair_texto_ocr` só aceita caminho dentro de `knowledge_base/`; nome de empresa no Excel é sanitizado e nunca vira fórmula na planilha.
 
 ### Tools legadas (7, mantidas)
 
@@ -115,7 +123,7 @@ Gera uma planilha `.xlsx` formatada, com fórmulas dinâmicas de comparativo de 
 > Exemplo: *"Gera a planilha do simulador pra minha empresa com esses números."*
 
 #### `consultar_biblioteca_privada`
-Busca um termo nos arquivos de `knowledge_base/` (`.md`, `.txt`, `.pdf` via `pypdf`) e retorna os trechos com nome do arquivo e página (marcador `<!-- página N -->` nos `.md` convertidos) ou seção. Se nada for encontrado, diz — nunca inventa trecho.
+Busca um termo nos arquivos de `knowledge_base/` (9 extensões: `.md`, `.markdown`, `.txt`, `.pdf`, `.docx`, `.xlsx`, `.xlsm`, `.csv`, `.tsv`) e retorna os trechos com nome do arquivo e página (marcador `<!-- página N -->` nos `.md` convertidos) ou seção/aba/célula. Se nada for encontrado, diz — nunca inventa trecho.
 
 - `termo` *(obrigatório)* — ex.: `"propósito negocial"`, `"desconsideração"`
 - `limite` — padrão: `5` trechos
@@ -180,7 +188,7 @@ Detalhe e conversões em `references/indicadores_macroeconomicos.md`.
 | `status_ocr_local` / `extrair_texto_ocr` | OCR opcional local; sem tesseract, reporta indisponível com instrução |
 
 ### Cache de leis
-`consultar_legislacao_oficial` salva a cópia da lei em `cache/` na primeira consulta bem-sucedida. Se o Planalto estiver lento/fora do ar, a resposta vem do cache, identificando a data do download. A pasta `cache/` está no `.gitignore`.
+`consultar_legislacao_oficial` salva a cópia da lei em `cache/` na primeira consulta bem-sucedida. Cache dentro do **TTL de 7 dias** é usado sem rede; vencido, a tool rebusca no Planalto e, se a rede falhar, responde do cache vencido identificando a data do download. A pasta `cache/` está no `.gitignore`.
 
 ### Prompt `anti_leon_persona`
 Carrega no agente a persona completa: estrategista tributário sênior, engenheiro financeiro, especialista em blindagem patrimonial, com sátira ácida calibrada sobre a voracidade fiscal (máx. 2 linhas, fora de tabelas/cálculos) e foco absoluto em **elisão fiscal legal** (LC 214/2025, LC 227/2026), proteção societária e fluxo de caixa.
@@ -219,7 +227,7 @@ python server.py
 
 > ⚠️ **Atenção à versão do `mcp`:** o `requirements.txt` fixa `mcp>=1.2.0,<2`. Na v2 o FastMCP mudou de nome e o import quebra. Não “atualize” sem ajustar o código.
 
-> 📚 **Biblioteca privada:** o repositório não contém os livros integrais (direitos autorais). Para usar a pesquisa doutrinária, coloque seus arquivos em `knowledge_base/`, registre-os em `knowledge_base/INDEX.md`, rode `indexar_biblioteca_privada` e confira com `verificar_integridade_biblioteca`. Ver `docs/knowledge_base.md`.
+> 📚 **Biblioteca privada:** o repositório versiona, por decisão do dono, apenas notas "essencial" originais e lei seca pública em `knowledge_base/` — **não** contém os livros integrais (direitos autorais), que vivem só na máquina local. Para usar a pesquisa doutrinária completa, coloque seus arquivos em `knowledge_base/`, registre-os em `knowledge_base/INDEX.md`, rode `indexar_biblioteca_privada` e confira com `verificar_integridade_biblioteca`. Ver `docs/knowledge_base.md`.
 
 ### Registro no Antigravity
 Adicione em `~/.gemini/config/mcp_config.json` (ajuste os caminhos absolutos):
@@ -252,6 +260,8 @@ Depois, digite `/mcp` no chat (ou clique em **Refresh** no menu de MCP Servers d
 - **Acervo:** `catalogar_biblioteca_privada` e `verificar_integridade_biblioteca` devem fechar sem divergência; busca de controle com termo conhecido deve retornar trecho com arquivo/página.
 - **Indicadores:** `consultar_indicadores_bcb` deve trazer série, valor e data; falha de rede deve ser reportada, nunca preenchida com valor inventado.
 - **Cálculos:** confira a ordem de grandeza ao encadear tools (fração × `_pct`) e refaça um caso simples à mão (ex.: economia anual do exemplo em `references/economia_anual.md`).
+- **Suíte automatizada:** com o venv ativo, `pip install pytest` e `.venv/bin/python -m pytest tests/ -q`. As fixtures binárias (PDF com/sem texto e inválido, DOCX, XLSX) são **geradas em runtime** em diretório temporário (`tests/sinteticas.py` + `tests/conftest.py`); nenhum teste depende de binário no repositório nem toca a `knowledge_base/` real — clone limpo passa. Planalto/Reuters/BCB são testados com mocks httpx, sem rede.
+- **CI:** `.github/workflows/ci.yml` roda em clone limpo (Python 3.12/3.13, permissão só de leitura): `ruff`, `mypy` e `bandit` no código de produção (`server.py`, `knowledge/`, `engines/`) e a suíte `pytest -q` completa — sem acervo e sem rede externa. Se um teste precisar da biblioteca real ou de binário versionado, ele está errado e deve ser isolado com fixture sintética/mock.
 
 ---
 
@@ -278,6 +288,9 @@ Depois, digite `/mcp` no chat (ou clique em **Refresh** no menu de MCP Servers d
 - **Rede pode falhar:** Planalto, Google News e API do BCB dependem de conectividade; cache de leis ajuda, mas indicador sem consulta não se inventa.
 - **Privacidade do fluxo do agente:** trechos da biblioteca e documentos colados podem ir ao provedor do modelo (ver seção de privacidade).
 - **Compatibilidade:** `mcp>=1.2.0,<2`; Python 3.10+ (testado em 3.12). Atualizar o `mcp` para a v2 sem ajustar o código quebra o servidor.
+- **Precisão numérica (sem `Decimal`):** os cálculos usam `float` (IEEE 754) com arredondamento para centavos na apresentação — suficiente para cenário e decisão, **não** é apuração contábil/fiscal exata. Diferença de centavos contra o sistema do contador se resolve pelo sistema do contador; valor que vai para guia/declaração se confere na fonte.
+- **OCR é opcional e local:** sem tesseract/pytesseract/renderização instalados pelo usuário, `extrair_texto_ocr` reporta indisponível com instrução de instalação — PDF escaneado sem texto continua sem texto pesquisável até o OCR rodar, e qualidade de OCR pode esconder/alterar trecho (confira o original antes de citar). O OCR só lê dentro de `knowledge_base/`.
+- **Busca semântica é lexical, não neural:** `pesquisar_semantico` é TF-IDF/cosseno sobre o índice local — acha trecho tematicamente próximo por vocabulário compartilhado, mas não entende sinônimo distante nem substitui a busca exata/doutrinária; score alto é relevância lexical, não autoridade jurídica.
 
 ## 📖 Política de fontes
 
@@ -292,7 +305,7 @@ Depois, digite `/mcp` no chat (ou clique em **Refresh** no menu de MCP Servers d
 anti-leon-mcp/
 ├── server.py            # Servidor MCP (FastMCP): 7 tools legadas + tools novas + persona
 ├── SKILL.md             # Persona, Método LEÃO, triagem, Blindagem CARF, Raio-X, CFO/Family Office
-├── README.md            # Este arquivo (3.0)
+├── README.md            # Este arquivo (3.2.0)
 ├── CHANGELOG.md         # Histórico de versões
 ├── AGENTS.md            # Regras de preservação/método para agentes futuros
 ├── references/          # Guias modulares da skill
@@ -319,6 +332,7 @@ anti-leon-mcp/
 │   ├── knowledge_privacy.md    # Trechos podem ir ao provedor do modelo
 │   ├── knowledge_indexing.md   # Índice FTS5 derivado e diagnóstico
 │   └── backup_restore.md       # Backup verificado e restauração segura
+├── tests/               # Suíte pytest; fixtures binárias geradas em runtime, mocks sem rede
 ├── requirements.txt     # mcp<2, httpx, openpyxl, beautifulsoup4, pypdf, python-docx
 ├── knowledge_base/      # Livros/documentos (integrais locais; essenciais/lei seca no Git)
 ├── cache/               # Cópias locais das leis do Planalto (ignorado pelo Git)

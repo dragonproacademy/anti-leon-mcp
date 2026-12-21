@@ -1,14 +1,15 @@
 """Testes do pacote knowledge/ com fixtures 100% sintéticas.
 
-Nenhum teste toca a knowledge_base/ real: as fixtures são copiadas para
-um diretório temporário e o índice fica dentro dele.
+Nenhum teste toca a knowledge_base/ real: a biblioteca sintética é
+montada em diretório temporário (fixtures textuais versionadas +
+binários PDF/DOCX/XLSX gerados em runtime, TEST-001) e o índice fica
+dentro dele. Clone limpo, sem binário no repositório, passa.
 Rodar: .venv/bin/python -m unittest tests.test_knowledge -v
 """
 
 from __future__ import annotations
 
 import hashlib
-import shutil
 import sys
 import tempfile
 import unittest
@@ -26,7 +27,8 @@ from knowledge import (  # noqa: E402
 )
 from knowledge.citations import partial_reference  # noqa: E402
 
-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "knowledge_base"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sinteticas import montar_biblioteca_sintetica  # noqa: E402
 
 
 def _hashes(base: Path) -> dict[str, str]:
@@ -41,8 +43,7 @@ class KnowledgeTestCase(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         raiz = Path(self._tmp.name)
-        self.base = raiz / "knowledge_base"
-        shutil.copytree(FIXTURES, self.base)
+        self.base = montar_biblioteca_sintetica(raiz / "knowledge_base")
         self.index_path = raiz / "cache" / "knowledge_index" / "library.sqlite3"
 
     def buscar(self, termo, **kwargs):

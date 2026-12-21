@@ -60,8 +60,8 @@ def integrity_report(base_dir=None, inventory_path=None) -> dict:
         raise FileNotFoundError(f"inventário não encontrado: {inventario_path}")
     esperado_bruto = parse_inventory(inventario_path)
     esperado: dict[str, str] = {}
-    for caminho, checksum in esperado_bruto.items():
-        rel = _relativo_a_base(caminho, base)
+    for caminho_inv, checksum in esperado_bruto.items():
+        rel = _relativo_a_base(caminho_inv, base)
         if rel:
             esperado[rel] = checksum
 

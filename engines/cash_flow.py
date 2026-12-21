@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-__all__ = ["projetar_fluxo_caixa", "resumo_fluxo_caixa", "necessidade_de_caixa"]
+__all__ = ["necessidade_de_caixa", "projetar_fluxo_caixa", "resumo_fluxo_caixa"]
 
 
 def _expandir(valor: float | Sequence[float], meses: int, nome: str) -> list[float]:
@@ -37,7 +37,7 @@ def projetar_fluxo_caixa(
 
     projecao = []
     saldo = saldo_inicial
-    for mes, (entrada, saida) in enumerate(zip(entradas, saidas), start=1):
+    for mes, (entrada, saida) in enumerate(zip(entradas, saidas, strict=True), start=1):
         fluxo = entrada - saida
         saldo += fluxo
         projecao.append(

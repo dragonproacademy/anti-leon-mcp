@@ -6,10 +6,10 @@ Taxas em fração decimal (0.28 = 28%); ver ``engines.financial_math``.
 from __future__ import annotations
 
 __all__ = [
-    "economia_mensal",
-    "economia_anual",
-    "economia_acumulada",
     "custo_da_inercia",
+    "economia_acumulada",
+    "economia_anual",
+    "economia_mensal",
     "faturamento_equivalente",
     "resumo_economia",
 ]

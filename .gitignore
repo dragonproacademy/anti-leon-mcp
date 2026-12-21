@@ -1,12 +1,25 @@
+# Ambiente e bytecode
 .venv/
 __pycache__/
 *.pyc
-output/*.xlsx
-.env
-cache/
-output/*.docx
 
+# Segredos e dados de cliente nunca vão para o Git
+.env
+
+# Entregáveis gerados em output/: nada é versionado, exceto o .gitkeep
+# que mantém a pasta no repositório (SEC-001).
+output/*
+!output/.gitkeep
+
+# Cache derivado (leis baixadas, índice FTS5, inventário) — reconstruível
+cache/
 cache/knowledge_index/
 cache/inventario*.sha256
 
-output/*.html
+# knowledge_base/: por decisão do dono, o que está versionado são apenas
+# as notas originais ("essencial") e a lei seca (texto público). Os
+# livros integrais são LOCAIS e NUNCA devem ser versionados, publicados
+# ou enviados a terceiros (direitos autorais — ver AGENTS.md §2).
+# Não há regra de ignore aqui de propósito: nada já versionado deve ser
+# desversionado por esta via; antes de `git add knowledge_base/`, revise
+# arquivo a arquivo o que é essencial/lei seca vs. integral local.

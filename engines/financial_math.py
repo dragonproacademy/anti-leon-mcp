@@ -5,6 +5,27 @@ CONVENÇÃO DE TAXAS (vale para todo o pacote ``engines``):
     Valores em pontos percentuais (``28.0`` = 28%) só aparecem com sufixo
     ``_pct`` no nome ou nas funções de conversão ``pct_para_fracao`` /
     ``fracao_para_pct``. Nunca passe ``28`` onde uma fração é esperada.
+
+PRECISÃO (PERF-005 — limitação conhecida e aceita):
+    As engines calculam em ``float`` (IEEE 754), **não** em
+    ``Decimal``. Isso é deliberado: são simulações/estimativas de
+    planejamento (VPL, TIR, payback, múltiplos), não escrituração
+    contábil nem apuração fiscal — o erro de representação (~1e-12
+    relativo) é ordens de magnitude menor que a incerteza das
+    premissas. Migrar tudo para ``Decimal`` custaria desempenho e
+    compatibilidade (``**`` fracionário, ``math.log``) sem ganho
+    decisório. Regras que decorrem disso:
+
+    - Nenhuma engine arredonda valores intermediários nem o retorno:
+      o resultado sai em precisão cheia e o arredondamento final é
+      só de apresentação (ex.: 2 casas para moeda), feito uma única
+      vez pelo chamador — nunca encadeie cálculo sobre valor já
+      arredondado para exibição.
+    - Não compare resultados monetários com ``==``; use tolerância
+      (ex.: ``abs(a - b) < 0.01``).
+    - Valor que virar documento fiscal/contábil (guia, nota, livro)
+      deve ser recalculado fora daqui, no sistema de escrituração,
+      com a regra de arredondamento da norma aplicável.
 """
 
 from __future__ import annotations
@@ -13,22 +34,22 @@ import math
 from collections.abc import Iterable, Sequence
 
 __all__ = [
-    "pct_para_fracao",
-    "fracao_para_pct",
-    "acumular_taxas",
     "acumular_ipca",
-    "corrigir_por_ipca",
-    "taxa_mensal_de_anual",
-    "taxa_anual_de_mensal",
+    "acumular_taxas",
     "anualizar_cdi_diaria",
     "cdi_diario_de_anual",
+    "corrigir_por_ipca",
+    "fracao_para_pct",
+    "payback_descontado",
+    "payback_simples",
+    "pct_para_fracao",
+    "roi",
+    "taxa_anual_de_mensal",
+    "taxa_mensal_de_anual",
+    "tir",
     "valor_futuro",
     "valor_presente",
     "vpl",
-    "tir",
-    "payback_simples",
-    "payback_descontado",
-    "roi",
 ]
 
 

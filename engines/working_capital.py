@@ -6,11 +6,11 @@ Taxas em fração decimal (0.28 = 28%); ver ``engines.financial_math``.
 from __future__ import annotations
 
 __all__ = [
-    "ciclo_financeiro_dias",
+    "analisar_capital_de_giro",
     "capital_de_giro_por_ciclo",
     "capital_de_giro_reserva",
+    "ciclo_financeiro_dias",
     "colchao_split_payment",
-    "analisar_capital_de_giro",
 ]
 
 _DIAS_MES = 30.0

@@ -21,7 +21,7 @@ import math
 import re
 from pathlib import Path
 
-__all__ = ["gerar_dashboard_html", "gerar_dashboard_excel"]
+__all__ = ["gerar_dashboard_excel", "gerar_dashboard_html"]
 
 _OUTPUT_PADRAO = Path(__file__).resolve().parent.parent / "output"
 
@@ -514,8 +514,8 @@ def gerar_dashboard_excel(
     """
     titulo = _validar(titulo, placar, cenarios, indicadores, premissas)
     try:
-        from openpyxl import Workbook
-        from openpyxl.styles import Font
+        from openpyxl import Workbook  # type: ignore[import-untyped]
+        from openpyxl.styles import Font  # type: ignore[import-untyped]
     except ImportError as exc:  # pragma: no cover - openpyxl está no requirements
         raise ImportError(
             "openpyxl é necessário para gerar_dashboard_excel"
@@ -525,96 +525,99 @@ def gerar_dashboard_excel(
     negrito = Font(bold=True)
 
     wb = Workbook()
+    try:
 
-    ws = wb.active
-    ws.title = "Placar"
-    ws["A1"] = _texto_seguro_excel(titulo)
-    ws["A1"].font = Font(bold=True, size=14)
-    ws.append([])
-    ws.append(["Métrica", "Valor", "Unidade"])
-    for celula in ws[3]:
-        celula.font = negrito
-    for chave, valor in _itens_placar(placar):
-        gravado, formato, unidade = _celula_excel(chave, valor)
-        ws.append([_rotulo(chave, placar), gravado, unidade])
-        if formato:
-            ws.cell(row=ws.max_row, column=2).number_format = formato
-    ws.append([])
-    ws.append([_AVISO])
-    ws.column_dimensions["A"].width = 42
-    ws.column_dimensions["B"].width = 22
-    ws.column_dimensions["C"].width = 12
-    ws.freeze_panes = "A4"
-
-    ws_cenarios = wb.create_sheet("Cenários")
-    cenarios_norm = _cenarios_normalizados(cenarios)
-    if cenarios_norm:
-        colunas = _colunas_cenarios(cenarios_norm)
-        ws_cenarios.append(["Cenário"] + [_rotulo(c) for c in colunas])
-        for celula in ws_cenarios[1]:
+        ws = wb.active
+        ws.title = "Placar"
+        ws["A1"] = _texto_seguro_excel(titulo)
+        ws["A1"].font = Font(bold=True, size=14)
+        ws.append([])
+        ws.append(["Métrica", "Valor", "Unidade"])
+        for celula in ws[3]:
             celula.font = negrito
-        for nome, metricas in cenarios_norm.items():
-            linha = [_texto_seguro_excel(nome)]
-            formatos = []
-            for chave in colunas:
-                if chave in metricas:
-                    gravado, formato, _ = _celula_excel(chave, metricas[chave])
-                else:
-                    gravado, formato = "—", None
-                linha.append(gravado)
-                formatos.append(formato)
-            ws_cenarios.append(linha)
-            for indice, formato in enumerate(formatos, start=2):
-                if formato:
-                    ws_cenarios.cell(
-                        row=ws_cenarios.max_row, column=indice
-                    ).number_format = formato
-        ws_cenarios.column_dimensions["A"].width = 24
-        for indice in range(2, len(colunas) + 2):
-            letra = ws_cenarios.cell(row=1, column=indice).column_letter
-            ws_cenarios.column_dimensions[letra].width = 20
-        ws_cenarios.freeze_panes = "B2"
-    else:
-        ws_cenarios.append(["Sem cenários informados."])
+        for chave, valor in _itens_placar(placar):
+            gravado, formato, unidade = _celula_excel(chave, valor)
+            ws.append([_rotulo(chave, placar), gravado, unidade])
+            if formato:
+                ws.cell(row=ws.max_row, column=2).number_format = formato
+        ws.append([])
+        ws.append([_AVISO])
+        ws.column_dimensions["A"].width = 42
+        ws.column_dimensions["B"].width = 22
+        ws.column_dimensions["C"].width = 12
+        ws.freeze_panes = "A4"
 
-    indicadores_norm = _indicadores_normalizados(indicadores)
-    if indicadores_norm:
-        ws_ind = wb.create_sheet("Indicadores")
-        colunas = []
-        for indicador in indicadores_norm:
-            for chave in indicador:
-                if chave not in colunas and chave not in ("formato", "tipo"):
-                    colunas.append(chave)
-        ws_ind.append([str(c).capitalize() for c in colunas])
-        for celula in ws_ind[1]:
-            celula.font = negrito
-        for indicador in indicadores_norm:
-            linha = []
-            for chave in colunas:
-                valor = indicador.get(chave)
-                if valor is None or (_eh_numero(valor) and not math.isfinite(valor)):
-                    linha.append("—")
-                elif _eh_numero(valor):
-                    linha.append(valor)
-                elif isinstance(valor, bool):
-                    linha.append("sim" if valor else "não")
-                else:
-                    linha.append(_texto_seguro_excel(str(valor)))
-            ws_ind.append(linha)
-        ws_ind.freeze_panes = "A2"
+        ws_cenarios = wb.create_sheet("Cenários")
+        cenarios_norm = _cenarios_normalizados(cenarios)
+        if cenarios_norm:
+            colunas = _colunas_cenarios(cenarios_norm)
+            ws_cenarios.append(["Cenário"] + [_rotulo(c) for c in colunas])
+            for celula in ws_cenarios[1]:
+                celula.font = negrito
+            for nome, metricas in cenarios_norm.items():
+                linha = [_texto_seguro_excel(nome)]
+                formatos = []
+                for chave in colunas:
+                    if chave in metricas:
+                        gravado, formato, _ = _celula_excel(chave, metricas[chave])
+                    else:
+                        gravado, formato = "—", None
+                    linha.append(gravado)
+                    formatos.append(formato)
+                ws_cenarios.append(linha)
+                for indice, formato in enumerate(formatos, start=2):
+                    if formato:
+                        ws_cenarios.cell(
+                            row=ws_cenarios.max_row, column=indice
+                        ).number_format = formato
+            ws_cenarios.column_dimensions["A"].width = 24
+            for indice in range(2, len(colunas) + 2):
+                letra = ws_cenarios.cell(row=1, column=indice).column_letter
+                ws_cenarios.column_dimensions[letra].width = 20
+            ws_cenarios.freeze_panes = "B2"
+        else:
+            ws_cenarios.append(["Sem cenários informados."])
 
-    ws_premissas = wb.create_sheet("Premissas")
-    ws_premissas.append(["Premissas"])
-    ws_premissas["A1"].font = negrito
-    premissas_finais = _premissas_finais(placar, premissas)
-    if premissas_finais:
-        for premissa in premissas_finais:
-            ws_premissas.append([_texto_seguro_excel(premissa)])
-    else:
-        ws_premissas.append(["Sem premissas informadas."])
-    ws_premissas.append([])
-    ws_premissas.append([_AVISO])
-    ws_premissas.column_dimensions["A"].width = 110
+        indicadores_norm = _indicadores_normalizados(indicadores)
+        if indicadores_norm:
+            ws_ind = wb.create_sheet("Indicadores")
+            colunas = []
+            for indicador in indicadores_norm:
+                for chave in indicador:
+                    if chave not in colunas and chave not in ("formato", "tipo"):
+                        colunas.append(chave)
+            ws_ind.append([str(c).capitalize() for c in colunas])
+            for celula in ws_ind[1]:
+                celula.font = negrito
+            for indicador in indicadores_norm:
+                linha = []
+                for chave in colunas:
+                    valor = indicador.get(chave)
+                    if valor is None or (_eh_numero(valor) and not math.isfinite(valor)):
+                        linha.append("—")
+                    elif _eh_numero(valor):
+                        linha.append(valor)
+                    elif isinstance(valor, bool):
+                        linha.append("sim" if valor else "não")
+                    else:
+                        linha.append(_texto_seguro_excel(str(valor)))
+                ws_ind.append(linha)
+            ws_ind.freeze_panes = "A2"
 
-    wb.save(caminho)
-    return {"caminho": str(caminho), "arquivo": caminho.name}
+        ws_premissas = wb.create_sheet("Premissas")
+        ws_premissas.append(["Premissas"])
+        ws_premissas["A1"].font = negrito
+        premissas_finais = _premissas_finais(placar, premissas)
+        if premissas_finais:
+            for premissa in premissas_finais:
+                ws_premissas.append([_texto_seguro_excel(premissa)])
+        else:
+            ws_premissas.append(["Sem premissas informadas."])
+        ws_premissas.append([])
+        ws_premissas.append([_AVISO])
+        ws_premissas.column_dimensions["A"].width = 110
+
+        wb.save(caminho)
+        return {"caminho": str(caminho), "arquivo": caminho.name}
+    finally:
+        wb.close()  # SEC-006: fecha mesmo se save/validação falhar

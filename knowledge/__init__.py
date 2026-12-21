@@ -44,27 +44,27 @@ from .metadata import (
 )
 from .ocr import status_ocr
 from .ranking import parse_query
-from .semantic import pesquisar_semantico
 from .search import search_library
+from .semantic import pesquisar_semantico
 
 __all__ = [
-    "search_library",
-    "pesquisar_semantico",
-    "status_ocr",
-    "build_index",
-    "catalog",
-    "integrity_report",
-    "parse_inventory",
-    "format_citation",
-    "format_citations",
-    "partial_reference",
-    "load_documents",
-    "parse_query",
-    "normalize_text",
-    "Chunk",
-    "DocumentMetadata",
-    "ExtractedDocument",
     "DEFAULT_BASE_DIR",
     "DEFAULT_INDEX_PATH",
     "DEFAULT_INVENTORY_PATH",
+    "Chunk",
+    "DocumentMetadata",
+    "ExtractedDocument",
+    "build_index",
+    "catalog",
+    "format_citation",
+    "format_citations",
+    "integrity_report",
+    "load_documents",
+    "normalize_text",
+    "parse_inventory",
+    "parse_query",
+    "partial_reference",
+    "pesquisar_semantico",
+    "search_library",
+    "status_ocr",
 ]

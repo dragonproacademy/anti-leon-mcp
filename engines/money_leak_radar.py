@@ -66,14 +66,15 @@ def radar_vazamentos(
         item["posicao"] = posicao
 
     recuperavel_mensal_total = sum(i["recuperavel_mensal"] for i in analisados)
+    total_recuperavel_anual = annual_savings.economia_anual(
+        recuperavel_mensal_total
+    )
     resultado = {
         "itens": analisados,
         "total_custo_mensal": total_mensal,
         "total_custo_anual": total_anual,
         "total_recuperavel_mensal": recuperavel_mensal_total,
-        "total_recuperavel_anual": annual_savings.economia_anual(
-            recuperavel_mensal_total
-        ),
+        "total_recuperavel_anual": total_recuperavel_anual,
         "premissas": [
             "Custo anual = custo mensal x 12 (sem reajuste).",
             "Ranking pelo recuperável anual, não pelo custo bruto.",
@@ -83,7 +84,7 @@ def radar_vazamentos(
     if margem_liquida is not None:
         resultado["faturamento_equivalente_recuperavel_anual"] = (
             annual_savings.faturamento_equivalente(
-                resultado["total_recuperavel_anual"], margem_liquida
+                total_recuperavel_anual, margem_liquida
             )
         )
     return resultado

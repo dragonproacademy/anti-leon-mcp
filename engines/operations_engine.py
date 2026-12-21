@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-__all__ = ["custo_folha_real", "precificacao_margem", "comparar_pf_pj"]
+__all__ = ["comparar_pf_pj", "custo_folha_real", "precificacao_margem"]
 
 
 def _validar_numero(valor: float, nome: str) -> None:

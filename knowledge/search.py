@@ -12,7 +12,6 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from .citations import format_citation
@@ -101,9 +100,11 @@ def _buscar_no_indice(indice: Path, termos, frases, limite,
             partes_fts += [f'"{t}"' for t in termos]
             consulta_fts = " AND ".join(partes_fts)
             try:
+                # SEC-004: _CAMPOS/where_extra são constantes e
+                # placeholders "?"; valores vão como parâmetros ligados.
                 linhas = conn.execute(
-                    f"SELECT {_CAMPOS} FROM chunks_fts "
-                    "JOIN chunks c ON c.id = chunks_fts.chunk_id "
+                    f"SELECT {_CAMPOS} FROM chunks_fts "  # nosec B608
+                    "JOIN chunks c ON c.id = chunks_fts.rowid "
                     "JOIN documents d ON d.arquivo = c.arquivo "
                     f"WHERE chunks_fts MATCH ?{where_extra} LIMIT ?",
                     [consulta_fts, *params, teto],
@@ -118,8 +119,10 @@ def _buscar_no_indice(indice: Path, termos, frases, limite,
                 condicoes.append("c.texto_norm LIKE ?")
                 params_like.append(f"%{alvo}%")
             where = " AND ".join(condicoes) if condicoes else "1=1"
+            # SEC-004: idem — só constantes/placeholders interpolados;
+            # termos e filtros vão como parâmetros ligados.
             linhas = conn.execute(
-                f"SELECT {_CAMPOS} FROM chunks c "
+                f"SELECT {_CAMPOS} FROM chunks c "  # nosec B608
                 "JOIN documents d ON d.arquivo = c.arquivo "
                 f"WHERE {where}{where_extra} LIMIT ?",
                 [*params_like, *params, teto],
@@ -151,8 +154,8 @@ def _buscar_textual_direto(base: Path, termos, frases, limite,
         extra = metadados_indice.get(rel) or metadados_indice.get(caminho.name)
         if extra is not None:
             doc.metadata.preencher_ausentes(extra)
-        for chunk in doc.chunks:
-            candidatos.append({
+        candidatos.extend(
+            {
                 "arquivo": rel,
                 "ordem": chunk.ordem,
                 "texto": chunk.texto,
@@ -169,7 +172,9 @@ def _buscar_textual_direto(base: Path, termos, frases, limite,
                 "editora": doc.metadata.editora,
                 "isbn": doc.metadata.isbn,
                 "fonte_metadados": doc.metadata.fonte_metadados,
-            })
+            }
+            for chunk in doc.chunks
+        )
     return _finalizar(candidatos, termos, frases, limite)
 
 

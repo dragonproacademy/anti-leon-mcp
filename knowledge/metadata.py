@@ -79,7 +79,7 @@ class DocumentMetadata:
     isbn: str | None = None
     fonte_metadados: str | None = None  # ex.: "frontmatter", "INDEX.md", "propriedades do PDF"
 
-    def preencher_ausentes(self, outra: "DocumentMetadata") -> None:
+    def preencher_ausentes(self, outra: DocumentMetadata) -> None:
         """Completa só os campos vazios a partir de outra fonte conhecida."""
         for campo in ("titulo", "autor", "ano", "editora", "isbn"):
             if not getattr(self, campo) and getattr(outra, campo):
@@ -103,7 +103,7 @@ class DocumentMetadata:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, dados: dict | None) -> "DocumentMetadata":
+    def from_dict(cls, dados: dict | None) -> DocumentMetadata:
         if not dados:
             return cls()
         campos = {k: dados.get(k) for k in

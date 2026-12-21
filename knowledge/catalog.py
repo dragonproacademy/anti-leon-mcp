@@ -7,7 +7,6 @@ reporta e nunca apaga, move ou altera arquivo algum.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from pathlib import Path
 
 from .citations import partial_reference
 from .extractors import SUPPORTED_EXTENSIONS, scan_all_files, scan_library

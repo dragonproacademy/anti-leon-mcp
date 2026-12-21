@@ -111,10 +111,11 @@ def valuation_empresa(
             * (1.0 + crescimento_anual) ** (anos_projecao + 1)
             / (taxa_desconto_anual - crescimento_anual)
         )
-        vp_valor_terminal: float | None = valor_terminal / (
+        vp_valor_terminal_float = valor_terminal / (
             1.0 + taxa_desconto_anual
         ) ** anos_projecao
-        ev_dcf: float | None = vp_fluxos + vp_valor_terminal
+        vp_valor_terminal: float | None = vp_valor_terminal_float
+        ev_dcf: float | None = vp_fluxos + vp_valor_terminal_float
     else:
         valor_terminal = None
         vp_valor_terminal = None

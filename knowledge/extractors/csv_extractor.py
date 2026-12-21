@@ -42,10 +42,12 @@ def extract_csv(path: Path, arquivo_rel: str) -> ExtractedDocument:
         try:
             dialeto = csv.Sniffer().sniff(amostra, delimiters=";,\t|")
         except csv.Error:
-            class dialeto(csv.excel):  # type: ignore[valid-type]
+            class _DialetoFallback(csv.excel):
                 delimiter = "\t" if path.suffix.lower() == ".tsv" else (
                     ";" if amostra.count(";") > amostra.count(",") else ","
                 )
+
+            dialeto = _DialetoFallback
         try:
             tem_cabecalho = csv.Sniffer().has_header(amostra)
         except csv.Error:
@@ -85,12 +87,17 @@ def extract_csv(path: Path, arquivo_rel: str) -> ExtractedDocument:
             if not any(valores):
                 continue
             if cabecalho:
+                def _nome_coluna(i: int, _cab=cabecalho) -> str:
+                    if i < len(_cab) and _cab[i]:
+                        return _cab[i]
+                    return f"coluna {i + 1}"
+
                 pares = [
-                    f"{cabecalho[i] if i < len(cabecalho) and cabecalho[i] else f'coluna {i + 1}'}: {valor}"
+                    f"{_nome_coluna(i)}: {valor}"
                     for i, valor in enumerate(valores) if valor
                 ]
                 colunas = ", ".join(
-                    cabecalho[i] if i < len(cabecalho) and cabecalho[i] else f"coluna {i + 1}"
+                    _nome_coluna(i)
                     for i, valor in enumerate(valores) if valor
                 )
             else:

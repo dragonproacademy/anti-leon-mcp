@@ -2,6 +2,28 @@
 
 Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões do projeto (metodologia + servidor). Datas em AAAA-MM-DD.
 
+## [3.2.0] — 2026-12-21 (correções da auditoria)
+
+### Corrigido
+- **Validação e erros estruturados:** entrada inválida recusada com mensagem clara — negativo, `NaN`/`inf` e alíquota `_pct` fora de 0–100 em `simular_reforma_tributaria`/`gerar_planilha_simulador_excel` levantam `ValueError` (MCP-001); demais tools retornam erro estruturado `{"sucesso": False, "tool": ..., "erro": ...}` em vez de exceção crua ou texto ambíguo (MCP-006). Resultado vazio continua não sendo erro.
+- **Limites normalizados:** parâmetro `limite` limitado a [1, 50] nas tools de busca/radar (MCP-007); `indexar_biblioteca_privada` repassa `limite_documentos` (MCP-002); tetos de payload HTTP/RSS/BCB e escrita atômica de cache (MCP-005, SEC-002).
+- **BCB:** número do SGS aceita vírgula decimal/milhar pt-BR e IPCA só acumula 12 meses **consecutivos** (MCP-003); séries consultadas em paralelo (PERF-002).
+- **Legislação:** cache com TTL de 7 dias usado sem rede; vencido rebusca e só vira fallback se a rede falhar (PERF-002).
+- **Entregáveis e confinamento:** Word com teto de 200.000 caracteres, nome sem extensão dupla e stem limitado; nome de empresa no Excel sanitizado (nunca vira fórmula); OCR restrito a `knowledge_base/` (SEC-003).
+- **Conhecimento:** `\n` literal removido das tools de conhecimento — quebra de linha é quebra de verdade (SYN-001); consultas ao índice só com placeholders parametrizados (SEC-004); PDF protegido tenta só senha vazia (SEC-005).
+- **Performance:** índice reutiliza documento inalterado sem re-hash (PERF-001), pré-filtro FTS5 na busca semântica (PERF-003), imports/pastas preguiçosos — nada é criado no import (PERF-004), schema FTS5 external-content (PERF-006).
+- **Versão do servidor** exposta como 3.2.0 (MCP-004), consistente em README/SKILL/CHANGELOG (DOC-001).
+
+### Testes e documentação
+- **TEST-001:** fixtures binárias (PDF com/sem texto e inválido, DOCX com título/tabela, XLSX multi-aba com fórmula) geradas em runtime em diretório temporário (`tests/sinteticas.py`, `tests/conftest.py`); binários removidos das fixtures — clone limpo, sem binário no repositório, passa na suíte.
+- **TEST-002:** `test_semantico_real` isolado da `knowledge_base/` real (biblioteca sintética em tmp) e novo `tests/test_server_tools.py` com mocks httpx de Planalto/Reuters/BCB (cache TTL, limite do radar, IPCA não consecutivo e com vírgula, gather do BCB) e regressões de simulação inválida, `\n` literal (SYN-001), Word (extensão/teto), OCR confinado e fórmula sanitizada no Excel.
+- **SYN-003:** lint dos testes corrigido (F401/E401/E741/SIM401/C408).
+- **CI-001:** workflow `.github/workflows/ci.yml` (clone limpo, Python 3.12/3.13, `permissions: contents: read`) com ruff/mypy/bandit no código de produção e `pytest -q`.
+- **DOC-001:** README/SKILL documentam os 9 formatos suportados, a decisão do dono de versionar só essenciais + lei seca pública (integrais locais), erros estruturados, CI em clone limpo e limitações (`float` sem `Decimal`, OCR opcional, semântico TF-IDF lexical).
+
+### Mantido
+- 34 tools com assinaturas e convenção `_pct` legado; `mcp>=1.2.0,<2`; acervo `knowledge_base/` intocado.
+
 ## [3.1] — 2026-12-21 (Etapa 5)
 
 ### Adicionado
