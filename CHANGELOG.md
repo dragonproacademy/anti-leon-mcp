@@ -2,6 +2,18 @@
 
 Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões do projeto (metodologia + servidor). Datas em AAAA-MM-DD.
 
+## [3.1] — 2026-12-21 (Etapa 5)
+
+### Adicionado
+- **16 tools novas (total 34):** `comparar_regimes_tributarios`, `simular_holding`, `analisar_leilao`, `analisar_consorcio`, `valuation_empresa`, `radar_vazamento_dinheiro`, `simular_cenario`, `capital_de_giro`, `projecao_patrimonio`, `comparar_pf_pj`, `custo_folha_real`, `precificacao_margem`, `gerar_dashboard_caixa`, `pesquisar_semantico`, `status_ocr_local`, `extrair_texto_ocr`. Taxas em fração; premissas em cada retorno; projeção nunca é garantia.
+- **Engines novos:** `valuation_engine` (múltiplos + DCF/Gordon), `auction_engine` (deságio/margem/yield/lance máximo), `consortium_engine` (CET via TIR), `operations_engine` (folha real, precificação, PF×PJ), `dashboard` (HTML autocontido sem CDN + Excel, em `output/`).
+- **Busca semântica local opcional:** TF-IDF/cosseno só com stdlib sobre o índice FTS5 (`knowledge/semantic.py`) — similaridade lexical ponderada, **não** embedding neural.
+- **OCR opcional local:** detecção de tesseract/pytesseract/renderização com instrução de instalação quando ausente (`knowledge/ocr.py`); nada é instalado automaticamente e PDF sem texto continua reportando a necessidade de OCR.
+- Testes da Etapa 5 (engines, knowledge, dashboard, tools) com fixtures sintéticas.
+
+### Mantido
+- 18 tools anteriores com assinaturas e convenção `_pct` legado; `mcp>=1.2.0,<2`; acervo `knowledge_base/` intocado (inventário SHA-256 antes/depois).
+
 ## [3.0] — 2026-12-21
 
 ### Adicionado

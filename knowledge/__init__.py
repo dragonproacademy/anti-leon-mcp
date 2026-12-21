@@ -12,6 +12,11 @@ Funções principais:
 - ``catalog(base_dir=None, index_path=None, *,
   atualizar_indice=True) -> dict``
 - ``integrity_report(base_dir=None, inventory_path=None) -> dict``
+- ``pesquisar_semantico(consulta, limite=5, base_dir=None,
+  index_path=None, atualizar_indice=True) -> list[dict]``
+  (TF-IDF/cosseno lexical, não embedding neural)
+- ``status_ocr() -> dict`` (detecção graciosa; OCR completo em
+  ``knowledge.ocr.extrair_texto_ocr_pdf``)
 - ``format_citation(resultado) -> str`` /
   ``format_citations(resultados) -> list[str]`` /
   ``partial_reference(documento) -> str``
@@ -37,11 +42,15 @@ from .metadata import (
     ExtractedDocument,
     normalize_text,
 )
+from .ocr import status_ocr
 from .ranking import parse_query
+from .semantic import pesquisar_semantico
 from .search import search_library
 
 __all__ = [
     "search_library",
+    "pesquisar_semantico",
+    "status_ocr",
     "build_index",
     "catalog",
     "integrity_report",

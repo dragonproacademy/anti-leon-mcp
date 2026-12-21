@@ -6,7 +6,7 @@ O **ANTI LEON** é um servidor **MCP (Model Context Protocol)** local que transf
 
 Enquanto o governo inventa imposto novo com nome bonito e a oposição faz live indignada, o ANTI LEON faz o que importa: **número, lei e fluxo de caixa**. Sem sonegação, sem achismo e sem recomendação sem fonte: contador, BPO e advogado entram como terceiros auditados e gerenciados — execução delegada, auditoria e decisão com você.
 
-**Versão 3.0** — Método LEÃO, biblioteca privada indexada (FTS5) e engenharia econômica. Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
+**Versão 3.1 (Etapa 5)** — Método LEÃO, biblioteca privada indexada (FTS5), engenharia econômica expandida (34 tools: regimes, holding, leilão, consórcio, valuation, cenários, capital de giro, patrimônio, PF×PJ, folha, precificação, dashboard), busca semântica local TF-IDF e OCR opcional. Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -163,6 +163,19 @@ Detalhe e conversões em `references/indicadores_macroeconomicos.md`.
 | `analisar_investimento` | Payback (simples/descontado), ROI com horizonte e VPL com taxa declarada |
 | `custo_da_inercia` | Custo de esperar numa decisão já validada, por período e capitalizado |
 | `placar_do_caixa` | Painel mensal: carga efetiva, economia capturada, inércia, colchão do split, próxima decisão |
+| `comparar_regimes_tributarios` | Regimes sobre o mesmo faturamento; folha sem crédito, split sem dupla dedução |
+| `simular_holding` | Holding vs PF: locação e sucessão, alíquotas informadas (exige Blindagem CARF) |
+| `analisar_leilao` | Deságio, custo total, margem, yield e lance máximo para margem alvo |
+| `analisar_consorcio` | Custo total, CET simplificado via TIR e custo de oportunidade do lance |
+| `valuation_empresa` | Múltiplos receita/EBITDA + DCF simplificado, faixa e equity value (não é laudo) |
+| `radar_vazamento_dinheiro` | Vazamentos mensais anualizados e ranqueados pelo recuperável |
+| `simular_cenario` | Base/otimista/pessimista com ranking por VPL |
+| `capital_de_giro` | Ciclo financeiro, reserva e colchão do split payment |
+| `projecao_patrimonio` | Patrimônio ano a ano com aportes e aporte necessário para meta |
+| `comparar_pf_pj` / `custo_folha_real` / `precificacao_margem` | PF×PJ, custo real da folha e preço por markup divisor |
+| `gerar_dashboard_caixa` | Dashboard HTML autocontido (sem CDN) ou Excel em `output/` |
+| `pesquisar_semantico` | TF-IDF/cosseno local sobre o FTS5 — similaridade lexical, não embedding neural |
+| `status_ocr_local` / `extrair_texto_ocr` | OCR opcional local; sem tesseract, reporta indisponível com instrução |
 
 ### Cache de leis
 `consultar_legislacao_oficial` salva a cópia da lei em `cache/` na primeira consulta bem-sucedida. Se o Planalto estiver lento/fora do ar, a resposta vem do cache, identificando a data do download. A pasta `cache/` está no `.gitignore`.

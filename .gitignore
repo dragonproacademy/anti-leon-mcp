@@ -8,3 +8,5 @@ output/*.docx
 
 cache/knowledge_index/
 cache/inventario*.sha256
+
+output/*.html

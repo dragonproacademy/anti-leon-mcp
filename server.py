@@ -496,5 +496,149 @@ def placar_do_caixa(investimento_inicial: float, economia_mensal: float, custos_
     return _placar(investimento_inicial, economia_mensal, custos_recorrentes_mensais, horizonte_meses, taxa_desconto_anual)
 
 
+# ================= ANTI LEON Etapa 5 — CFO/holding/leilões/valuation/dashboard =================
+# Taxas em fração decimal (0.28 = 28%). Projeção não é garantia; premissas em cada retorno.
+
+@mcp.tool()
+def comparar_regimes_tributarios(faturamento_anual: float, regimes: list[dict], folha_anual: float = 0.0, insumos_creditaveis_anuais: float = 0.0, aliquota_credito: float = 0.0) -> dict:
+    """Compara regimes (lista de {nome, aliquota em fração, ...}) sobre o mesmo faturamento. Folha não gera crédito; split sem dupla dedução. Nenhuma alíquota é presumida."""
+    from engines.tax_comparator import comparar_regimes
+    return comparar_regimes(faturamento_anual, regimes, folha_anual, insumos_creditaveis_anuais, aliquota_credito)
+
+
+@mcp.tool()
+def simular_holding(aluguel_mensal: float = 0.0, aliquota_pf: float = 0.0, aliquota_holding: float = 0.0, custo_manutencao_anual: float = 0.0, custo_constituicao: float = 0.0, anos: int = 10, taxa_desconto_anual: float = 0.0, valor_patrimonio: float = 0.0, aliquota_itcmd_pf: float = 0.0, aliquota_sucessao_holding: float = 0.0, custos_inventario_pf: float = 0.0) -> dict:
+    """Holding vs PF: locação (se aluguel>0) e sucessão (se patrimônio>0). Alíquotas em fração, informadas; holding não elimina ITCMD automaticamente. Exige bloco Blindagem contra o CARF na resposta."""
+    from engines.holding_engine import comparar_holding_locacao, comparar_holding_sucessao
+    saida: dict = {"premissas": ["Simulação aritmética com alíquotas informadas (fração); validar estrutura, ITBI/ITCMD e propósito negocial com advogado/contador."]}
+    if aluguel_mensal > 0:
+        saida["locacao"] = comparar_holding_locacao(aluguel_mensal, aliquota_pf, aliquota_holding, custo_manutencao_anual, custo_constituicao, anos, taxa_desconto_anual)
+    if valor_patrimonio > 0:
+        saida["sucessao"] = comparar_holding_sucessao(valor_patrimonio, aliquota_itcmd_pf, aliquota_sucessao_holding, custo_constituicao, custo_manutencao_anual, anos, custos_inventario_pf)
+    if "locacao" not in saida and "sucessao" not in saida:
+        saida["erro"] = "Informe aluguel_mensal > 0 (locação) e/ou valor_patrimonio > 0 (sucessão)."
+    return saida
+
+
+@mcp.tool()
+def analisar_leilao(valor_avaliacao: float, lance: float, custos_adicionais: dict | float = 0.0, valor_mercado_estimado: float = 0.0, renda_mensal_esperada: float = 0.0, custos_mensais: float = 0.0, ganho_capital_aliquota: float = 0.0, margem_alvo_fracao: float = 0.0) -> dict:
+    """Leilão: deságio, custo total, margem, yield e lance máximo p/ margem alvo. Débitos propter rem/ITBI/comissão/desocupação só entram se informados em custos_adicionais. Taxas em fração."""
+    from engines.auction_engine import analisar_leilao as _analisar
+    return _analisar(valor_avaliacao, lance, custos_adicionais, valor_mercado_estimado or None, renda_mensal_esperada, custos_mensais, ganho_capital_aliquota, margem_alvo_fracao or None)
+
+
+@mcp.tool()
+def analisar_consorcio(valor_carta: float, taxa_administracao_total_fracao: float, fundo_reserva_fracao: float, prazo_meses: int, lance: float = 0.0, taxa_oportunidade_anual: float = 0.0, meses_ate_contemplacao: int = -1) -> dict:
+    """Consórcio: custo total, CET simplificado (TIR do fluxo) e custo de oportunidade do lance. Contemplação é incerta; reajuste não modelado. Taxas em fração."""
+    from engines.consortium_engine import analisar_consorcio as _analisar
+    return _analisar(valor_carta, taxa_administracao_total_fracao, fundo_reserva_fracao, prazo_meses, lance, taxa_oportunidade_anual, meses_ate_contemplacao if meses_ate_contemplacao >= 0 else None)
+
+
+@mcp.tool()
+def valuation_empresa(receita_anual: float, ebitda_anual: float, multiplo_receita: float, multiplo_ebitda: float, fluxo_caixa_livre_anual: float, crescimento_anual: float, taxa_desconto_anual: float, anos_projecao: int = 5, divida_liquida: float = 0.0, caixa: float = 0.0) -> dict:
+    """Valuation simplificado: múltiplos de receita/EBITDA + DCF (Gordon só se desconto>crescimento), faixa e equity value. Taxas em fração; projeção não é garantia nem laudo."""
+    from engines.valuation_engine import valuation_empresa as _valuation
+    return _valuation(receita_anual, ebitda_anual, multiplo_receita, multiplo_ebitda, fluxo_caixa_livre_anual, crescimento_anual, taxa_desconto_anual, anos_projecao, divida_liquida, caixa)
+
+
+@mcp.tool()
+def radar_vazamento_dinheiro(itens: list[dict], margem_liquida: float = 0.0) -> dict:
+    """Radar de vazamentos: itens {nome, custo_mensal, recuperavel_fracao} anualizados e ranqueados pelo recuperável. margem_liquida em fração p/ faturamento equivalente."""
+    from engines.money_leak_radar import radar_vazamentos
+    return radar_vazamentos(itens, margem_liquida or None)
+
+
+@mcp.tool()
+def simular_cenario(investimento_inicial: float, economia_mensal: float, custos_recorrentes_mensais: float = 0.0, horizonte_meses: int = 60, taxa_desconto_anual: float = 0.0) -> dict:
+    """Cenários base/otimista/pessimista (multiplicadores padrão documentados) com ranking por VPL. Taxa em fração."""
+    from engines.scenario_engine import gerar_cenarios, ranking_cenarios
+    cenarios = gerar_cenarios({"investimento_inicial": investimento_inicial, "economia_mensal": economia_mensal, "custos_recorrentes_mensais": custos_recorrentes_mensais, "horizonte_meses": horizonte_meses, "taxa_desconto_anual": taxa_desconto_anual})
+    for c in cenarios.values():
+        c.pop("fluxos_mensais", None)
+    return {"cenarios": cenarios, "ranking_por_vpl": ranking_cenarios(cenarios), "premissas": ["Multiplicadores padrão: otimista economia x1.20/investimento x0.90/custos x0.90; pessimista economia x0.80/investimento x1.10/custos x1.15. Cenário não é previsão."]}
+
+
+@mcp.tool()
+def capital_de_giro(custo_operacional_mensal: float, prazo_recebimento_dias: float, prazo_estoque_dias: float = 0.0, prazo_pagamento_dias: float = 0.0, meses_reserva: float = 3.0, faturamento_mensal: float = 0.0, aliquota_split: float = 0.0, meses_transicao_split: float = 1.0) -> dict:
+    """Capital de giro: ciclo financeiro, reserva e colchão do split payment (caixa, não imposto extra). aliquota_split em fração."""
+    from engines.working_capital import analisar_capital_de_giro
+    return analisar_capital_de_giro(custo_operacional_mensal, prazo_recebimento_dias, prazo_estoque_dias, prazo_pagamento_dias, None, meses_reserva, faturamento_mensal, aliquota_split, meses_transicao_split)
+
+
+@mcp.tool()
+def projecao_patrimonio(patrimonio_inicial: float, aporte_mensal: float, taxa_anual: float, anos: int, crescimento_aporte_anual: float = 0.0, meta: float = 0.0) -> dict:
+    """Projeção de patrimônio ano a ano com aportes; se meta>0, aporte necessário. Taxas em fração; sem impostos/inflação — projeção não é garantia."""
+    from engines.wealth_engine import projetar_patrimonio, aporte_necessario
+    projecao = projetar_patrimonio(patrimonio_inicial, aporte_mensal, taxa_anual, anos, crescimento_aporte_anual)
+    saida = {"projecao_anual": projecao, "patrimonio_final": projecao[-1]["patrimonio"], "premissas": ["Taxa constante informada (fração), aporte no fim do mês, sem impostos, taxas ou inflação. Rentabilidade passada/projetada não garante resultado."]}
+    if meta > 0:
+        saida["meta"] = meta
+        saida["aporte_mensal_necessario_para_meta"] = aporte_necessario(meta, patrimonio_inicial, taxa_anual, anos)
+    return saida
+
+
+@mcp.tool()
+def comparar_pf_pj(receita_mensal: float, aliquota_pf: float, aliquota_pj: float, custo_pj_mensal: float, pro_labore_mensal: float = 0.0, aliquota_pro_labore: float = 0.0) -> dict:
+    """PF vs PJ sobre a mesma receita, alíquotas em fração informadas. Dividendos/INSS não presumidos além do informado; validar regime/Fator R no caso."""
+    from engines.operations_engine import comparar_pf_pj as _comparar
+    return _comparar(receita_mensal, aliquota_pf, aliquota_pj, custo_pj_mensal, pro_labore_mensal, aliquota_pro_labore)
+
+
+@mcp.tool()
+def custo_folha_real(salario_mensal: float, encargos_fracao: float, beneficios_mensais: float = 0.0, provisoes_fracao: float = 0.0) -> dict:
+    """Custo real da folha: salário + encargos/provisões (frações do salário informadas) + benefícios, com multiplicador. Encargos variam por regime/convenção — informar os do caso."""
+    from engines.operations_engine import custo_folha_real as _custo
+    return _custo(salario_mensal, encargos_fracao, beneficios_mensais, provisoes_fracao)
+
+
+@mcp.tool()
+def precificacao_margem(custo_unitario: float, margem_desejada_fracao: float, impostos_fracao: float = 0.0, taxas_fracao: float = 0.0) -> dict:
+    """Preço por markup divisor: custo/(1-margem-impostos-taxas). Frações; erro se a soma >= 1. Validar tributo embutido/por fora no caso."""
+    from engines.operations_engine import precificacao_margem as _preco
+    return _preco(custo_unitario, margem_desejada_fracao, impostos_fracao, taxas_fracao)
+
+
+@mcp.tool()
+def gerar_dashboard_caixa(titulo: str, placar: dict, cenarios: dict | None = None, indicadores: list[dict] | None = None, premissas: list[str] | None = None, formato: str = "html", nome_arquivo: str = "") -> dict:
+    """Dashboard local do Placar do Caixa em output/: HTML autocontido sem CDN (padrão) ou Excel (formato='excel'). Números vêm por parâmetro; nada inventado; projeção não é garantia."""
+    from engines.dashboard import gerar_dashboard_html, gerar_dashboard_excel
+    if formato.strip().lower() in ("excel", "xlsx"):
+        return gerar_dashboard_excel(titulo, placar, cenarios, indicadores, premissas, nome_arquivo or "dashboard_caixa.xlsx", OUTPUT_DIR)
+    return gerar_dashboard_html(titulo, placar, cenarios, indicadores, premissas, nome_arquivo or "dashboard_caixa.html", OUTPUT_DIR)
+
+
+@mcp.tool()
+def pesquisar_semantico(consulta: str, limite: int = 5) -> str:
+    """Busca por similaridade TF-IDF/cosseno na biblioteca privada (lexical ponderada, NÃO embedding neural): acha trecho temático mesmo sem frase exata, com citação localizada."""
+    from knowledge import pesquisar_semantico as _buscar
+    try:
+        resultados = _buscar(consulta, limite=limite)
+    except Exception as e:
+        return f"Falha na busca semântica local: {e}. Nenhum trecho foi inventado."
+    if not resultados:
+        return f"Nenhum trecho tematicamente próximo de '{consulta}' nos documentos pesquisáveis. Similaridade lexical não prova ausência de entendimento."
+    linhas = [f"### Busca semântica local (TF-IDF/cosseno) — '{consulta}'\n"]
+    for r in resultados:
+        linhas.append(f"**{r.get('arquivo')}** — {r.get('localizacao')} (score {r.get('score_semantico')})\n> {r.get('trecho','')}\n\nCitação: {r.get('citacao','')}")
+    return "\n\n".join(linhas)
+
+
+@mcp.tool()
+def status_ocr_local() -> dict:
+    """Status do OCR local opcional (tesseract/pytesseract/renderização). Se indisponível, traz instrução de instalação; nada é instalado automaticamente."""
+    from knowledge import status_ocr
+    return status_ocr()
+
+
+@mcp.tool()
+def extrair_texto_ocr(caminho_relativo: str, idioma: str = "por") -> dict:
+    """OCR opcional de PDF dentro do projeto (ex.: knowledge_base/arquivo.pdf), somente leitura. Sem OCR instalado, retorna indisponível com instrução — nunca inventa texto."""
+    from knowledge.ocr import extrair_texto_ocr_pdf
+    alvo = (BASE_DIR / caminho_relativo).resolve()
+    if BASE_DIR not in alvo.parents and alvo != BASE_DIR:
+        return {"disponivel": False, "sucesso": False, "erro": "Caminho fora do projeto recusado por segurança.", "texto": ""}
+    return extrair_texto_ocr_pdf(alvo, idioma)
+
+
 if __name__ == "__main__":
     mcp.run()

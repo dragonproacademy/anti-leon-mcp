@@ -16,17 +16,25 @@ Módulos:
                      dedução), alíquotas sempre informadas
     holding_engine   holding vs. PF (locação/sucessão), premissas explícitas
     money_leak_radar vazamentos mensais -> anual, ranking por recuperável
+    valuation_engine múltiplos (receita/EBITDA) + DCF/Gordon, faixa e equity
+    auction_engine   leilão: deságio, margem, yield e lance máximo
+    consortium_engine consórcio: custo total, CET (TIR) e custo do lance
+    operations_engine folha real, precificação por margem, PF vs. PJ
 """
 
 from . import (
     annual_savings,
+    auction_engine,
     cash_flow,
+    consortium_engine,
     economic_engine,
     financial_math,
     holding_engine,
     money_leak_radar,
+    operations_engine,
     scenario_engine,
     tax_comparator,
+    valuation_engine,
     wealth_engine,
     working_capital,
 )
@@ -58,8 +66,12 @@ from .financial_math import (
     valor_presente,
     vpl,
 )
+from .auction_engine import analisar_leilao
+from .consortium_engine import analisar_consorcio
 from .holding_engine import comparar_holding_locacao, comparar_holding_sucessao
 from .money_leak_radar import radar_vazamentos
+from .operations_engine import comparar_pf_pj, custo_folha_real, precificacao_margem
+from .valuation_engine import valuation_empresa
 from .scenario_engine import gerar_cenarios, ranking_cenarios
 from .tax_comparator import carga_efetiva, comparar_cargas, comparar_regimes
 from .wealth_engine import aporte_necessario, patrimonio_final, projetar_patrimonio
@@ -74,13 +86,17 @@ from .working_capital import (
 __all__ = [
     # módulos
     "annual_savings",
+    "auction_engine",
     "cash_flow",
+    "consortium_engine",
     "economic_engine",
     "financial_math",
     "holding_engine",
     "money_leak_radar",
+    "operations_engine",
     "scenario_engine",
     "tax_comparator",
+    "valuation_engine",
     "wealth_engine",
     "working_capital",
     # financial_math
@@ -132,4 +148,11 @@ __all__ = [
     "comparar_holding_locacao",
     "comparar_holding_sucessao",
     "radar_vazamentos",
+    # etapa 5: valuation / leilão / consórcio / operações
+    "valuation_empresa",
+    "analisar_leilao",
+    "analisar_consorcio",
+    "custo_folha_real",
+    "precificacao_margem",
+    "comparar_pf_pj",
 ]

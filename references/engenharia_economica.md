@@ -110,3 +110,6 @@ Regra: placar sem decisão pendente nomeada é relatório; placar com dono e pra
 - Contar economia de tributo e esquecer o custo recorrente da estrutura que a gera.
 - Payback calculado sobre regra em transição sem declarar o ano de validade.
 - ROI sem horizonte; VPL sem taxa declarada; economia sem premissa.
+
+## Etapa 5 (3.1) — tools expandidas
+Regimes (`comparar_regimes_tributarios`), holding (`simular_holding`, sempre com Blindagem contra o CARF), leilão (`analisar_leilao`: propter rem/ITBI/comissão/desocupação só se informados), consórcio (`analisar_consorcio`: CET via TIR, contemplação incerta), valuation (`valuation_empresa`: múltiplos + DCF/Gordon, faixa — não é laudo nem garantia), vazamentos, cenários, capital de giro, patrimônio, PF×PJ, folha real, precificação e dashboard (`gerar_dashboard_caixa`, HTML sem CDN/Excel em `output/`). Taxas em fração; premissas em cada retorno.

@@ -46,3 +46,6 @@ O inventário autoritativo é `knowledge_base/INDEX.md` + a tool `catalogar_bibl
 ## Direitos autorais
 
 Livros integrais ficam **somente na máquina local**; não são publicados, enviados a terceiros nem versionados em repositório público. O que pode circular: notas originais ("essencial"), lei seca (texto público), referências bibliográficas e citações curtas com atribuição para fins de estudo/análise. Ver `docs/knowledge_privacy.md` e `references/integridade_acervo.md`.
+
+## Etapa 5 (3.1) — semântico e OCR
+`pesquisar_semantico`: TF-IDF/cosseno local (stdlib) sobre o índice FTS5 — similaridade lexical ponderada, **não** embedding neural; citação localizada igual à busca textual. `status_ocr_local`/`extrair_texto_ocr`: OCR opcional que exige tesseract/pytesseract/renderização instalados pelo usuário; sem eles, indisponível com instrução e nenhum texto inventado para PDF escaneado.

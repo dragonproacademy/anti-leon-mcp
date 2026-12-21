@@ -107,6 +107,8 @@ Código em `~/workspace/anti-leon-mcp/server.py`, ambiente em `~/workspace/anti-
 
 **Tools de conhecimento (novas):** `catalogar_biblioteca_privada`, `indexar_biblioteca_privada` (índice FTS5 derivado; nunca edita o acervo), `pesquisar_doutrina`, `localizar_referencia_juridica`, `cruzar_doutrina_legislacao`, `verificar_integridade_biblioteca`, `gerar_referencias_bibliograficas`.
 
-**Tools econômicas (novas, taxas em fração):** `calcular_economia_anual`, `analisar_investimento` (payback/ROI/VPL), `custo_da_inercia`, `placar_do_caixa`.
+**Tools econômicas (taxas em fração):** `calcular_economia_anual`, `analisar_investimento` (payback/ROI/VPL), `custo_da_inercia`, `placar_do_caixa` e, na Etapa 5 (3.1), `comparar_regimes_tributarios`, `simular_holding`, `analisar_leilao`, `analisar_consorcio`, `valuation_empresa`, `radar_vazamento_dinheiro`, `simular_cenario`, `capital_de_giro`, `projecao_patrimonio`, `comparar_pf_pj`, `custo_folha_real`, `precificacao_margem`, `gerar_dashboard_caixa` (HTML sem CDN/Excel em `output/`). Total: **34 tools**. Projeção/valuation/cenário nunca é garantia nem laudo; premissas sempre declaradas.
+
+**Busca semântica e OCR (opcionais, locais):** `pesquisar_semantico` é TF-IDF/cosseno (similaridade lexical ponderada, não embedding neural) sobre o índice FTS5 — use para achar trecho temático sem frase exata, citando igual. `status_ocr_local`/`extrair_texto_ocr` só funcionam com tesseract/pytesseract/renderização instalados pelo usuário; sem eles, reportam indisponível com instrução — nunca invente texto de PDF escaneado.
 
 Entregáveis em `~/workspace/anti-leon-mcp/output/`; biblioteca em `knowledge_base/` (integrais locais por direitos autorais; essenciais e lei seca versionáveis). Preservação do acervo: `references/integridade_acervo.md`; privacidade dos trechos: `docs/knowledge_privacy.md`.
