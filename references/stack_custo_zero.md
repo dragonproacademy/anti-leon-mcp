@@ -109,3 +109,13 @@ FINANCEIRO_ANO/            (ex.: FINANCEIRO_2026)
 - Patrimônio que justifica holding/sucessão — estrutura sem profissional vira papel que o CARF derruba (ver Blindagem contra o CARF no SKILL.md).
 
 **Regra de decisão final:** pague pelo **carimbo e pelo julgamento** (assinatura legal, defesa, estrutura), nunca pela **organização** que a Pasta Única e a stack oficial fazem de graça. Todo mês, no Dia do CFO (`references/dia_do_cfo.md`), pergunte: "o que paguei este mês era carimbo técnico ou era clique que eu faria em 15 minutos?" Se era clique, corte.
+
+## Engenharia Econômica Aplicada (3.0)
+
+Custo zero também é cálculo: gratuidade que consome o dono ou gera multa sai cara (método em `references/engenharia_economica.md`):
+
+- **Economia anual do stack gratuito:** honorário/assinatura evitados onde a lei dispensa, **menos** tempo do dono valorado (Pasta Única e rotinas × valor-hora declarado) e custo esperado de erro sem revisão. Se o líquido é positivo e o risco está controlado, custo zero vence; se não, pagar o carimbo técnico é a economia.
+- **Fronteira sozinho × profissional em número:** ME/EPP paga o obrigatório (CC art. 1.179) e compra hora profissional onde o valor em risco (tributo, contrato, fiscalização) supera o honorário — comparação por economia anual e custo do erro, não por ideologia.
+- **Payback de ferramenta paga:** sistema/BPO só entra quando a economia anual (tempo + erro evitado + crédito capturado) paga a assinatura em prazo compatível com a fase e o caixa.
+- **Custo da inércia da desorganização:** documento perdido, prazo estourado e crédito não aproveitado por falta de Pasta Única têm custo anual estimável — é ele que justifica os 15 minutos mensais.
+- **Placar mínimo:** mesmo no custo zero, carga efetiva e próxima decisão entram no `placar_do_caixa`; caixa curto precisa de placar mais, não menos.

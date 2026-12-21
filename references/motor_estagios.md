@@ -99,3 +99,13 @@ Use os 6 dados do onboarding (`references/dia_do_cfo.md`). Em caso de dúvida en
 2. Mostre o custo de antecipar (taxas, contabilidade, risco) vs. benefício hoje.
 3. Entregue o próximo passo da fase atual e a data/marco de reavaliação.
 Ex.: "Holding na Fase 1 custa R$ X/mês para proteger patrimônio que ainda não existe; libera quando houver imóvel/participação relevante e reserva completa — reavaliamos na revisão trimestral."
+
+## Engenharia Econômica Aplicada (3.0)
+
+Fase define o que pode; engenharia econômica define o que vale a pena dentro da fase (método em `references/engenharia_economica.md`):
+
+- **Cada fase tem sua métrica-rainha:** Fase 0, custo da faxina × multas/juros evitados (economia anual do saneamento); Fase 1, margem e separação PF/PJ em R$/ano; Fase 2, economia anual de regime/crédito B2B e colchão do split; Fase 3, VPL de estruturas de blindagem/sucessão com horizonte longo.
+- **Bloqueio também se quantifica:** recusar/adiar estrutura fora de fase vem com custo de antecipar (implantação + manutenção sem base) e custo da inércia de esperar o marco — os dois números, não só o sermão.
+- **Payback curto manda nas fases iniciais:** caixa curto não financia payback longo; decisão estrutural com retorno distante só entra quando o placar do caixa sustenta.
+- **Marco de upgrade é número:** sair de fase exige placar (carga efetiva, reserva, lucro coberto) — `placar_do_caixa` é o instrumento de classificação, não impressão subjetiva.
+- **Proporcionalidade:** análise profunda onde há valor/risco; nas fases 0–1, economia anual simples e decisão rápida valem mais que VPL de dez anos sobre premissa frágil.

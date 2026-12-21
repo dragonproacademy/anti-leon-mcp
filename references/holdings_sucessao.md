@@ -141,3 +141,14 @@ O Código Civil (art. 50) permite desconsiderar a personalidade jurídica por de
 3. Simulação: valor da declaração x mercado (art. 23), ITBI, ITCMD presente x futuro progressivo.
 4. Documentos e execução: contrato/estatuto, acordo, doação com usufruto/cláusulas, testamento, registros, contas e contabilidade.
 5. Governança viva: atas, dividendos formais, revisão anual **[CONFIRMAR]**.
+
+## Engenharia Econômica Aplicada (3.0)
+
+Holding é decisão estrutural: LEÃO completo, Blindagem contra o CARF e número com horizonte longo (método em `references/engenharia_economica.md`):
+
+- **Economia anual líquida:** tributo sobre locação/ganho na PJ × PF e custo sucessório planejado × inventário, **menos** contador da holding, taxas, atas/registros e tempo de gestão valorado. Economia bruta sem custo recorrente da estrutura é propaganda.
+- **Payback e VPL com horizonte declarado:** integralização, ITBI/ITCMD e implantação são investimento inicial; o retorno vem em anos. VPL com taxa de desconto declarada (CDI/Selic anualizados) e sensibilidade (taxa +2 p.p., economia −20%); se o sinal vira, a estrutura é frágil e deve ser apresentada como frágil.
+- **Motivo não financeiro tem preço registrado:** sucessão, governança e proteção podem justificar VPL negativo — desde que o custo anual dessa escolha apareça no `placar_do_caixa`, não escondido.
+- **Custo da inércia sucessória:** adiar planejamento com ITCMD progressivo e patrimônio crescendo tem custo estimável (`custo_da_inercia`), mas urgência não dispensa propósito negocial anterior ao fato gerador nem substância.
+- **Faturamento equivalente:** traduza a economia anual em vendas equivalentes na margem do negócio para o sócio enxergar o tamanho da decisão.
+- **Gatilho de revisão:** mudança de alíquota de ITCMD/dividendos, venda de ativo relevante ou entrada de novo sócio reabre o cálculo — estrutura boa em 2026 pode virar custo em 2030.

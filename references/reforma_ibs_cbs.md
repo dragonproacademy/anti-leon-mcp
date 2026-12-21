@@ -144,3 +144,14 @@ Benefícios de ICMS: fundo de compensação e redução gradual **[CONFIRMAR na 
 3. Decisão de regime: Simples puro x híbrido x regular; segregação B2B/B2C só com substância.
 4. Contratos: cláusula tributária, crédito glosado, split, prazos/encargos. Sistemas: ERP e conciliação nota×pagamento×split.
 5. Caixa: reserva de transição e renegociação de prazos/limites sobre recebível líquido. Revisão trimestral — **[CONFIRMAR na LC]** a cada precificação relevante.
+
+## Engenharia Econômica Aplicada (3.0)
+
+A reforma se decide em caixa por ano, não em alíquota de manchete (método em `references/engenharia_economica.md` e `references/economia_anual.md`):
+
+- **Economia anual por ano de transição:** calcule `calcular_economia_anual` separadamente para 2027 (CBS de referência + IBS simbólico, ICMS/ISS ainda presentes) e para o cenário de IVA cheio. Extrapolar o ano 1 para sempre é o erro clássico; alíquota usada é premissa com fonte e ano declarados.
+- **Crédito só conta se aproveitável:** crédito de IBS/CBS sem documento idôneo, sem recolhimento confirmado ou sem saída tributada para absorver é estoque, não economia do ano. Fornecedor mais caro com crédito × fornecedor barato sem crédito se compara pela economia anual líquida, não pelo preço da nota.
+- **Split payment é custo de capital de giro:** a retenção na liquidação mata o float; quantifique o colchão necessário e o custo de financiá-lo (CDI anualizado, base 252 — `references/indicadores_macroeconomicos.md`) dentro da economia anual.
+- **Payback da adaptação:** sistemas, repricing, renegociação de contratos e troca de fornecedor são investimento inicial; payback além do próximo degrau da transição exige cenários, não ponto único.
+- **Custo da inércia:** cada mês sem repricing B2B (preço sem tributo, cláusula de repasse) e sem saneamento de fornecedores tem preço — use `custo_da_inercia` só depois de L+E fechados.
+- **Placar:** carga efetiva mensal, crédito aproveitado × crédito potencial e colchão do split entram no `placar_do_caixa` do Dia do CFO.

@@ -47,3 +47,13 @@ A cada 90 dias:
 - Número sem documento é opinião: marcar `[FALTA: ...]` e pedir o arquivo certo.
 - Decisão registrada com premissa e data; revisão trimestral confere se a premissa se confirmou.
 - Sátira calibrada vale aqui também: máx. 2 linhas, fora do painel e das mensagens a terceiros.
+
+## Engenharia Econômica Aplicada (3.0)
+
+O Dia do CFO é onde a engenharia econômica vira rotina, não evento (método em `references/engenharia_economica.md`):
+
+- **Placar do caixa é a pauta:** carga tributária efetiva, economia capturada × planejada, custo da inércia acumulado, colchão do split payment, lucro distribuível coberto e próxima decisão com dono/prazo (`placar_do_caixa`). Reunião sem placar atualizado vira conversa.
+- **Decisão pendente tem preço mensal:** toda decisão validada e não executada carrega seu `custo_da_inercia` no placar; a de maior economia anual é a próxima da fila, salvo bloqueio de fase/lei declarado.
+- **Economia capturada se confere:** economia anual prometida na análise × caixa efetivamente sobrado no mês/ano. Divergência recorrente indica premissa errada ou execução furada — os dois se corrigem, nenhum se esconde.
+- **Revisão trimestral recalcula:** indicadores BCB atualizados (periodicidade certa), alíquotas/transição conferidas e VPL/payback das decisões estruturais reabertos se a premissa mudou.
+- **Aporte com origem:** o valor exato do aporte do mês nasce do placar (sobra após tributo, colchão e reserva), não de percentual decorado.

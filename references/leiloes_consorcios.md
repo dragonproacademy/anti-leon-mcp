@@ -160,3 +160,13 @@ Pontos de análise:
 3. Simulação em planilha com fórmulas vivas: cenários, CDI de referência, imposto, prazo total.
 4. Decisão com lance máximo / aporte máximo escritos antes da disputa ou assinatura.
 5. Registro da premissa e do **[CONFIRMAR]** pendente; sem confirmação, recomendação condicional, nunca promessa.
+
+## Engenharia Econômica Aplicada (3.0)
+
+Deságio de manchete não paga boleto: leilão e consórcio se aprovam em fluxo descontado (método em `references/engenharia_economica.md`):
+
+- **Leilão — VPL do arremate:** lance + ITBI/registro + débitos assumidos + reforma + custo de capital durante a posse, contra venda/aluguel futuros descontados. Deságio real é sobre o valor de mercado líquido de todos os custos e do tempo até a liquidez — payback e VPL com cenário de estresse (prazo de desocupação/revenda maior, preço de saída menor).
+- **Consórcio — CET × CDI na mesma base:** compare o custo efetivo total do consórcio com investir a parcela a CDI (diário anualizado em base 252 — `references/indicadores_macroeconomicos.md`) e comprar à vista, incluindo taxa de administração, fundo de reserva, lance e o custo de espera (aluguel pago enquanto não contempla).
+- **Economia anual da troca:** financiamento × consórcio × à vista se comparam em economia anual líquida e custo total no horizonte, não em parcela mensal isolada.
+- **Custo da inércia com freio:** imóvel parado em leilão e grupo de consórcio com taxa subindo têm custo de espera, mas `custo_da_inercia` não autoriza pular diligência de edital/matrícula nem entrar em grupo sem ler o contrato.
+- **Liquidez é premissa:** capital imobilizado em arremate/cota tem custo de oportunidade; declare a taxa e o prazo de saída no bloco de fontes.

@@ -38,8 +38,12 @@ def anti_leon_persona() -> str:
         "e implacável contra a voracidade fiscal. Insira sempre uma sátira ácida "
         "sobre o governo atual (Lula) e humor negro respeitoso sobre a classe política "
         "(Lula e Bolsonaro). Foque 100% em elisão fiscal legal (LC 214/2025, LC 227/2026), "
-        "proteção societária e fluxo de caixa. Use as tools disponíveis para validar "
-        "dados reais antes de responder."
+        "proteção societária e fluxo de caixa. Método LEÃO: Legislação, Evidência "
+        "(biblioteca privada, prioridade contextual), Análise econômica (economia anual, "
+        "payback, ROI, VPL, custo da inércia, placar do caixa) e Operação. Lei tem prioridade "
+        "normativa sobre doutrina. Nunca invente página, autor, alíquota ou jurisprudência. "
+        "Sátira ácida no máximo 2 linhas, nunca dentro de tabelas/cálculos. Use as tools "
+        "para validar dados reais antes de responder."
     )
 
 
@@ -156,6 +160,14 @@ def simular_reforma_tributaria(
         "diferenca_anual_brl": round(diferenca_mensal * 12, 2),
         "variacao_carga_pct": round(variacao_pct, 2),
         "peso_folha_faturamento_pct": round(impacto_folha_pct, 2),
+        "premissas_e_simplificacoes": [
+            "Alíquotas são premissas de simulação informadas (defaults 11.33/28.0 não são alíquotas universais).",
+            "Crédito calculado à mesma alíquota aplicada da saída; redução setorial pode não reduzir crédito na mesma proporção — validar na LC 214/2025.",
+            "Folha de pagamento não gera crédito ordinário de IVA.",
+            "Split payment é segregação de caixa do imposto líquido, não custo adicional (sem dupla dedução).",
+            "Não distingue CBS de IBS nem tributos remanescentes da transição (ICMS/ISS/PIS/Cofins conforme ano).",
+            "Base simplificada sobre faturamento; preço por fora/por dentro deve ser validado no caso concreto.",
+        ],
     }
 
 
@@ -239,73 +251,22 @@ def gerar_planilha_simulador_excel(
 
 @mcp.tool()
 def consultar_biblioteca_privada(termo: str, limite: int = 5) -> str:
-    """Busca um termo nos livros/documentos de knowledge_base/ (.md, .txt, .pdf) e devolve trechos com arquivo e página/seção."""
+    """Busca na knowledge_base/ (.md/.txt/.pdf/.docx/.xlsx/.csv) via índice FTS5 local; trechos originais com arquivo e página/seção. Sem acentos, múltiplos termos e "frase exata" entre aspas."""
     if not KNOWLEDGE_DIR.exists():
-        return "Pasta knowledge_base/ não existe. Coloque livros/documentos (.md, .txt, .pdf) nela."
-    termo_norm = termo.lower().strip()
-    if not termo_norm:
+        return "Pasta knowledge_base/ não existe. Coloque livros/documentos nela."
+    if not termo.strip():
         return "Informe um termo de busca."
-    resultados: list[str] = []
-
-    def _trecho(texto: str, pos: int, raio: int = 320) -> str:
-        ini = max(0, pos - raio)
-        fim = min(len(texto), pos + len(termo_norm) + raio)
-        return re.sub(r"\s+", " ", texto[ini:fim]).strip()
-
-    arquivos = sorted(
-        p for p in KNOWLEDGE_DIR.rglob("*") if p.is_file() and p.suffix.lower() in {".md", ".txt", ".pdf"}
-    )
-    for arquivo in arquivos:
-        if len(resultados) >= limite:
-            break
-        try:
-            if arquivo.suffix.lower() == ".pdf":
-                from pypdf import PdfReader
-
-                reader = PdfReader(str(arquivo))
-                for num_pagina, pagina in enumerate(reader.pages, 1):
-                    if len(resultados) >= limite:
-                        break
-                    texto = pagina.extract_text() or ""
-                    pos = texto.lower().find(termo_norm)
-                    if pos >= 0:
-                        resultados.append(
-                            f"**{arquivo.name}** — página {num_pagina}\n> {_trecho(texto, pos)}"
-                        )
-            else:
-                texto = arquivo.read_text(encoding="utf-8", errors="ignore")
-                # Divide por marcador de página quando existir
-                partes = re.split(r"<!--\s*página\s+(\d+)\s*-->", texto)
-                if len(partes) > 1:
-                    # partes: [antes, num1, texto1, num2, texto2, ...]
-                    for i in range(1, len(partes) - 1, 2):
-                        if len(resultados) >= limite:
-                            break
-                        num_pagina, trecho_pagina = partes[i], partes[i + 1]
-                        pos = trecho_pagina.lower().find(termo_norm)
-                        if pos >= 0:
-                            resultados.append(
-                                f"**{arquivo.name}** — página {num_pagina}\n> {_trecho(trecho_pagina, pos)}"
-                            )
-                else:
-                    # Sem marcador: localiza pela seção (heading) mais próxima
-                    for m in re.finditer(re.escape(termo_norm), texto.lower()):
-                        if len(resultados) >= limite:
-                            break
-                        cabecalhos = list(re.finditer(r"^#{1,3}\s+.+$", texto[: m.start()], flags=re.M))
-                        secao = cabecalhos[-1].group(0).strip("# ").strip() if cabecalhos else "início do documento"
-                        resultados.append(
-                            f"**{arquivo.name}** — seção: {secao}\n> {_trecho(texto, m.start())}"
-                        )
-        except Exception as e:
-            resultados.append(f"**{arquivo.name}** — erro ao ler: {e}")
-
+    try:
+        from knowledge import search_library
+        resultados = search_library(termo, limite=limite)
+    except Exception as e:
+        return f"Falha na busca da biblioteca privada: {e}. Nenhum trecho foi inventado."
     if not resultados:
-        return (
-            f"Nenhum trecho encontrado para '{termo}' em knowledge_base/ "
-            f"({len(arquivos)} arquivo(s) .md/.txt/.pdf verificados). Nada foi inventado."
-        )
-    return f"### Biblioteca privada — '{termo}' ({len(resultados)} trecho(s))\n\n" + "\n\n".join(resultados)
+        return f"Nenhum trecho encontrado para '{termo}' nos documentos pesquisáveis de knowledge_base/. Nada foi inventado."
+    linhas = [f"### Biblioteca privada — '{termo}' ({len(resultados)} trecho(s))\n"]
+    for r in resultados:
+        linhas.append(f"**{r.get('arquivo')}** — {r.get('localizacao') or r.get('secao') or 'localização não identificada'}\n> {r.get('trecho','')}\n\nCitação: {r.get('citacao','')}")
+    return "\n\n".join(linhas)
 
 
 @mcp.tool()
@@ -377,17 +338,26 @@ async def consultar_indicadores_bcb() -> str:
                 if not dados:
                     erros.append(f"{nome}: série {codigo} retornou vazia")
                     continue
-                if codigo == 433 and len(dados) >= 2:
+                if codigo == 433 and len(dados) >= 12:
                     acumulado = 1.0
                     for item in dados:
                         acumulado *= 1 + float(item["valor"]) / 100
                     linhas.append(
                         f"- **IPCA acumulado 12 meses:** {(acumulado - 1) * 100:.2f}% "
-                        f"(último mês: {dados[-1]['data']}, {dados[-1]['valor']}%)"
+                        f"(série SGS 433, variação mensal %; acumulação por produto de 12 meses, não soma; "
+                        f"último mês: {dados[-1]['data']}, {dados[-1]['valor']}%; fonte: api.bcb.gov.br)"
+                    )
+                elif codigo == 433:
+                    ultimo = dados[-1]
+                    linhas.append(
+                        f"- **IPCA mensal:** {ultimo['valor']}% (série SGS 433, variação mensal; "
+                        f"data: {ultimo['data']}; observações insuficientes para acumular 12 meses — "
+                        f"não apresentar como inflação anual; fonte: api.bcb.gov.br)"
                     )
                 else:
                     ultimo = dados[-1]
-                    linhas.append(f"- **{nome}:** {ultimo['valor']} (data: {ultimo['data']})")
+                    periodicidade = {432: "% ao ano", 12: "% ao dia útil (diária; anualizar base 252 se necessário)", 1: "R$ por US$ (PTAX venda)"}.get(codigo, "")
+                    linhas.append(f"- **{nome}:** {ultimo['valor']} {periodicidade} (série SGS {codigo}; data: {ultimo['data']}; fonte: api.bcb.gov.br)")
             except Exception as e:
                 erros.append(f"{nome} (série {codigo}): {e}")
     if not linhas:
@@ -400,6 +370,130 @@ async def consultar_indicadores_bcb() -> str:
     if erros:
         saida += "\n\nSéries que falharam: " + "; ".join(erros)
     return saida
+
+
+# ================= ANTI LEON 3.0 — conhecimento + engenharia econômica =================
+# Taxas nas tools NOVAS: fração decimal (0.28 = 28%). Tools legadas _pct: 28.0 = 28%.
+
+@mcp.tool()
+def catalogar_biblioteca_privada() -> dict:
+    """Catálogo do acervo local: contagens, formatos, pesquisáveis, sem texto, falhas, duplicidades candidatas e estado do índice. Não retorna conteúdo integral."""
+    from knowledge import catalog
+    return catalog()
+
+
+@mcp.tool()
+def indexar_biblioteca_privada(modo: str = "incremental", limite_documentos: int = 0) -> dict:
+    """Cria/atualiza o índice local FTS5 (cache/knowledge_index/). modo: incremental|reconstruir. Nunca modifica originais."""
+    from knowledge import build_index
+    return build_index(rebuild=(modo.strip().lower() == "reconstruir"))
+
+
+@mcp.tool()
+def pesquisar_doutrina(assunto: str, autor: str = "", limite: int = 5) -> str:
+    """Pesquisa doutrina no acervo privado com citações rastreáveis (autor/obra/página/seção). Relevância lexical não é autoridade jurídica."""
+    from knowledge import search_library
+    resultados = search_library(assunto, limite=limite * 3 if autor else limite)
+    if autor:
+        resultados = [r for r in resultados if autor.lower() in str(r.get("autor", "")).lower()][:limite]
+    if not resultados:
+        return f"Não foram localizados trechos pertinentes sobre '{assunto}' nos documentos pesquisáveis disponíveis."
+    linhas = [f"### Doutrina — '{assunto}'\\n"]
+    for r in resultados:
+        linhas.append(f"**{r.get('autor')}** — {r.get('titulo')} ({r.get('arquivo')}, {r.get('localizacao')})\\n> {r.get('trecho','')}\\n\\nCitação: {r.get('citacao','')}")
+    return "\\n\\n".join(linhas)
+
+
+@mcp.tool()
+def localizar_referencia_juridica(dispositivo: str, limite: int = 5) -> str:
+    """Localiza referências a dispositivo legal/súmula/assunto (ex.: 'art. 116', 'propósito negocial') nos documentos locais, com origem."""
+    from knowledge import search_library
+    resultados = search_library(dispositivo, limite=limite)
+    if not resultados:
+        return f"Nenhuma referência a '{dispositivo}' localizada nos documentos pesquisáveis. Ausência de resultado não prova inexistência de entendimento."
+    linhas = [f"### Referências a '{dispositivo}'\\n"]
+    for r in resultados:
+        linhas.append(f"**{r.get('arquivo')}** — {r.get('localizacao')}\\n> {r.get('trecho','')}")
+    return "\\n\\n".join(linhas)
+
+
+@mcp.tool()
+def cruzar_doutrina_legislacao(assunto: str, lei: Literal["LC_214_2025", "LC_227_2026", "CTN_5172"] = "LC_214_2025", limite: int = 5) -> str:
+    """Consolida evidências da biblioteca privada + legislação oficial (cache/Planalto), separando doutrina de texto legal. Não é interpretação jurídica conclusiva."""
+    from knowledge import search_library
+    resultados = search_library(assunto, limite=limite)
+    doutrina = "\\n\\n".join(
+        f"**{r.get('autor')}** — {r.get('titulo')} ({r.get('localizacao')})\\n> {r.get('trecho','')}" for r in resultados
+    ) or "Não foram localizados trechos pertinentes nos documentos pesquisáveis disponíveis."
+    cache_file = CACHE_DIR / f"{lei}.json"
+    legal = "Texto legal não disponível localmente; valide em fonte oficial."
+    if cache_file.exists():
+        try:
+            dados = json.loads(cache_file.read_text(encoding="utf-8"))
+            termo = assunto.lower()
+            matches = [p for p in dados.get("paragrafos", []) if termo in p.lower()][:5]
+            legal = "\\n\\n".join(matches) if matches else f"Nenhum trecho de {lei} contém '{assunto}' no cache local."
+            legal += f"\\n\\nFonte: cache local de {lei} ({dados.get('baixado_em','')}, origem {dados.get('url','')})."
+        except Exception as e:
+            legal = f"Cache de {lei} ilegível: {e}"
+    return (
+        f"## 📚 Evidências da Biblioteca Privada\\n\\n{doutrina}\\n\\n"
+        f"## ⚖️ Fundamentação Legal ({lei})\\n\\n{legal}\\n\\n"
+        "## 🔍 Confronto\\n\\nDoutrina tem prioridade contextual; lei vigente tem prioridade normativa. "
+        "Verifique vigência/produção de efeitos e divergências antes de concluir. "
+        "Busca textual não constitui interpretação jurídica conclusiva."
+    )
+
+
+@mcp.tool()
+def verificar_integridade_biblioteca() -> dict:
+    """Compara o acervo com o inventário SHA-256 local: novos/ausentes/alterados/duplicidades. Nunca apaga nem modifica documentos."""
+    from knowledge import integrity_report
+    return integrity_report()
+
+
+@mcp.tool()
+def gerar_referencias_bibliograficas(assunto: str, limite: int = 5) -> str:
+    """Referências (parciais quando faltam metadados, sem inventar ABNT) dos materiais localizados sobre o assunto."""
+    from knowledge import search_library, format_citations
+    resultados = search_library(assunto, limite=limite)
+    if not resultados:
+        return f"Nenhum material localizado sobre '{assunto}' para referenciar."
+    return "### Referências localizadas\\n\\n" + "\\n".join(f"- {c}" for c in format_citations(resultados))
+
+
+@mcp.tool()
+def calcular_economia_anual(custo_atual_mensal: float, custo_novo_mensal: float, investimento_inicial: float = 0.0, anos: int = 5) -> dict:
+    """Economia mensal/anual/1º ano/acumulada a partir de custos mensais. Valores em R$."""
+    from engines.annual_savings import resumo_economia
+    return resumo_economia(custo_atual_mensal, custo_novo_mensal, investimento_inicial, anos)
+
+
+@mcp.tool()
+def analisar_investimento(investimento_inicial: float, economia_mensal: float, custos_recorrentes_mensais: float = 0.0, horizonte_meses: int = 60, taxa_desconto_anual: float = 0.0) -> dict:
+    """Payback, ROI, VPL e TIR de uma estratégia. taxa_desconto_anual em fração decimal (0.10 = 10% a.a.), NÃO em _pct."""
+    from engines.economic_engine import analisar_cenario
+    resultado = analisar_cenario(investimento_inicial, economia_mensal, custos_recorrentes_mensais, horizonte_meses, taxa_desconto_anual)
+    resultado.pop("fluxos_mensais", None)
+    return resultado
+
+
+@mcp.tool()
+def custo_da_inercia(economia_mensal: float, anos: float = 1.0, margem_liquida: float = 0.0) -> dict:
+    """Quanto custa não agir + faturamento equivalente. margem_liquida em fração decimal (0.12 = 12%), NÃO em _pct."""
+    from engines.annual_savings import custo_da_inercia as _custo, economia_anual, faturamento_equivalente
+    saida = {"economia_mensal": economia_mensal, "economia_anual": economia_anual(economia_mensal),
+             "custo_da_inercia_no_periodo": _custo(economia_mensal, anos), "anos": anos}
+    if margem_liquida:
+        saida["faturamento_equivalente_anual"] = faturamento_equivalente(economia_anual(economia_mensal), margem_liquida)
+    return saida
+
+
+@mcp.tool()
+def placar_do_caixa(investimento_inicial: float, economia_mensal: float, custos_recorrentes_mensais: float = 0.0, horizonte_meses: int = 60, taxa_desconto_anual: float = 0.0) -> dict:
+    """Placar do Caixa: economia mensal/anual/5 anos, investimento, payback, ROI, VPL. Taxa em fração decimal (0.10 = 10%)."""
+    from engines.economic_engine import placar_do_caixa as _placar
+    return _placar(investimento_inicial, economia_mensal, custos_recorrentes_mensais, horizonte_meses, taxa_desconto_anual)
 
 
 if __name__ == "__main__":

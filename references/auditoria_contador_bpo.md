@@ -63,3 +63,13 @@ Estrutura: assunto objetivo → fato com número → pergunta técnica → base 
 - **NCM/CNAE:** "Produto/serviço novo [descrever]; NCM/CNAE e tributação corretos antes de faturar?"
 - **IVA dual:** "Clientes PJ já pedem crédito; simulação Simples híbrido × Presumido para [trimestre]?"
 - **Balancete:** "Balancete/DRE de [mês] até dia [X] para validar distribuição de lucro."
+
+## Engenharia Econômica Aplicada (3.0)
+
+Auditar terceiro também é conta: honorário se compara com o valor que ele captura ou deixa vazar (método em `references/engenharia_economica.md`):
+
+- **Economia anual do serviço:** crédito aproveitado, regime otimizado, multa evitada e retrabalho eliminado, menos honorário e tempo de gestão do dono. Contador/BPO que só entrega guia tem economia anual perto de zero — e isso se mostra em número, sem generalizar sobre a classe: audita-se o prestador concreto, com entregáveis combinados.
+- **Custo do erro:** guia errada, crédito perdido e distribuição sem cobertura contábil entram como custo anual do arranjo atual na comparação trocar × manter.
+- **Payback da troca:** implantação/migração de BPO/ERP e troca de escritório são investimento inicial; payback sobre a economia anual esperada, com cenário de estresse.
+- **Placar como pauta de auditoria:** carga efetiva, economia capturada × planejada e pendências com prazo (`placar_do_caixa`) são a agenda mensal antes de pagar guia.
+- **Custo da inércia da troca adiada:** prestador reprovado na auditoria e mantido por inércia custa a diferença mensal × meses de espera — quantifique antes de renovar no automático.

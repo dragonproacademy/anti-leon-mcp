@@ -4,31 +4,77 @@
 
 O **ANTI LEON** é um servidor **MCP (Model Context Protocol)** local que transforma seu agente de IA (Antigravity, Claude Code ou qualquer cliente MCP) num estrategista tributário sênior: reforma tributária, elisão fiscal legal, holdings, blindagem patrimonial, simulação de IBS/CBS e Split Payment, radar de notícias fiscais e planilhas de impacto prontas para decisão.
 
-Enquanto o governo inventa imposto novo com nome bonito e a oposição faz live indignada, o ANTI LEON faz o que importa: **número, lei e fluxo de caixa**. Sem sonegação, sem achismo, sem conversa de contador que só entrega guia pra pagar.
+Enquanto o governo inventa imposto novo com nome bonito e a oposição faz live indignada, o ANTI LEON faz o que importa: **número, lei e fluxo de caixa**. Sem sonegação, sem achismo e sem recomendação sem fonte: contador, BPO e advogado entram como terceiros auditados e gerenciados — execução delegada, auditoria e decisão com você.
+
+**Versão 3.0** — Método LEÃO, biblioteca privada indexada (FTS5) e engenharia econômica. Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
 
 ---
+
+## 🦁 Método LEÃO
+
+Toda análise relevante passa por quatro letras, com profundidade proporcional ao risco e ao valor em jogo:
+
+| Letra | Nome | Pergunta |
+|---|---|---|
+| **L** | Legislação | O que a norma vigente permite, exige ou veda? (dispositivo + vigência conferidos) |
+| **E** | Evidência | O que a doutrina da biblioteca privada, a jurisprudência verificada e os documentos do caso sustentam? |
+| **A** | Análise econômica | Quanto economiza por ano, em quanto tempo paga, qual o VPL e quanto custa não decidir? |
+| **O** | Operação | Quem faz, com que documento, em que prazo, e como auditar? |
+
+**Protocolo de prioridade (não confundir):** a biblioteca privada tem prioridade **contextual** — é a primeira a consultar, para conceito e controvérsia. A lei vigente tem prioridade **normativa** — em conflito, ela prevalece sobre doutrina, cartilha e notícia. Divergência entre fontes é reportada, nunca escondida. Detalhe em `references/metodo_leao.md`.
 
 ## ⚔️ O que ele faz
 
 | Funcionalidade | O que entrega |
 |---|---|
+| **Método LEÃO** | Legislação + Evidência + Análise econômica + Operação, com proporcionalidade e bloco obrigatório de fontes |
 | **Consulta à legislação oficial** | Busca trechos direto no texto do Planalto: LC 214/2025, LC 227/2026 e CTN (Lei 5.172/1966) |
-| **Radar de notícias fiscais** | Monitora Reuters, Valor Econômico e InfoMoney via Google News RSS |
+| **Radar de notícias fiscais** | Monitora Reuters, Valor Econômico e InfoMoney via Google News RSS (contexto, não fundamento) |
 | **Simulador da Reforma Tributária** | Impacto do IVA Dual (IBS + CBS), créditos B2B, Split Payment e diferença mensal/anual no caixa |
 | **Planilha Excel dinâmica** | `.xlsx` com fórmulas vivas: mudou a premissa, o impacto recalcula sozinho |
 | **Biblioteca privada (RAG local)** | Busca nos livros/documentos de `knowledge_base/` (`.md`, `.txt`, `.pdf`) e devolve o trecho com arquivo e página |
+| **Biblioteca indexada (FTS5)** | Catálogo, índice de busca reconstruível, pesquisa doutrinária ranqueada, cruzamento doutrina × legislação e verificação de integridade do acervo |
+| **Engenharia econômica** | Economia anual líquida, payback, ROI, VPL, custo da inércia, faturamento equivalente e placar do caixa |
 | **Documento Word** | `.docx` formatado (parecer, minuta, notificação) gerado em `output/` |
-| **Indicadores BCB ao vivo** | Selic, CDI, IPCA acumulado 12m e Dólar PTAX direto da API do Banco Central |
+| **Indicadores BCB ao vivo** | Selic meta, CDI, IPCA e Dólar PTAX direto da API do Banco Central, com periodicidade correta (ver abaixo) |
 | **Cache de leis** | Cópia local das leis do Planalto em `cache/` — se o portal cair, a consulta responde do cache com data |
-| **Skill multi-referência** | Guias modulares em `references/` (reforma, holdings/sucessão, leilões/consórcios, Excel/Word + módulo CFO) carregados só quando o tema pede |
+| **Skill multi-referência** | Guias modulares em `references/` carregados só quando o tema pede |
 | **CFO Pessoal / Family Office Digital** | Torre de controle para quem começa do zero: motor de estágios Fases 0–3, onboarding Raio-X + Plano de 90 Dias, Dia do CFO mensal, auditoria de contador/BPO e mensagens prontas de delegação |
 | **Operação Custo Zero** | Caixa curto sem escritório caro: fronteira legal sozinho × profissional (MEI dispensado de contador, ME/EPP com carimbo obrigatório), stack gratuita gov.br/celular e Pasta Única de 15 min/mês que derruba honorário |
 | **Persona ANTI LEON** | Prompt pronto com postura capitalista, pró-mercado e foco 100% em elisão fiscal legal |
-| **Base de conhecimento local** | Seus livros, PDFs e documentos em `knowledge_base/` têm prioridade nas respostas |
+| **Base de conhecimento local** | Seus livros, PDFs e documentos em `knowledge_base/` têm prioridade contextual nas respostas; a lei vigente decide em caso de conflito |
+
+## 📐 Engenharia econômica
+
+Estratégia sem número é opinião com artigo citado. As tools econômicas respondem, com premissas declaradas:
+
+- **Economia anual líquida** — caixa que sobra por ano, já descontados os custos recorrentes da estrutura (`references/economia_anual.md`).
+- **Payback** simples e descontado, **ROI** com horizonte declarado e **VPL** com taxa de desconto e sensibilidade.
+- **Custo da inércia** — quanto a espera custa por mês/ano numa decisão já validada.
+- **Faturamento equivalente** — quanto você precisaria vender a mais, na sua margem, para gerar o mesmo caixa da economia.
+- **Placar do caixa** — painel mensal curto: carga efetiva, economia capturada, inércia acumulada, colchão do split, próxima decisão com dono e prazo.
+
+Guia completo em `references/engenharia_economica.md`.
+
+## 📚 Biblioteca privada, FTS5 e privacidade
+
+- O acervo (`knowledge_base/`) reúne livros convertidos integralmente, materiais oficiais/práticos, lei seca e notas "essencial" originais, inventariados em `knowledge_base/INDEX.md`.
+- **Preservação absoluta:** o acervo se lê, cataloga e indexa — não se edita, apaga ou reorganiza sem ordem expressa do dono. O índice **FTS5** é derivado e reconstruível; se ele corromper, reconstrói-se o índice, nunca se mexe no acervo (`references/integridade_acervo.md`, `docs/knowledge_indexing.md`).
+- **Direitos autorais:** livros integrais ficam **somente na máquina local**; não são versionados em repositório público nem enviados a terceiros. Circulam notas originais, lei seca (texto público), referências e citações curtas atribuídas.
+- **Privacidade — leia isto:** os arquivos moram localmente, mas os **trechos recuperados** numa consulta são devolvidos ao agente e podem ser enviados ao **provedor do modelo de linguagem** que o opera, sujeitos aos termos desse provedor/plano. Não coloque no acervo documento que não possa circular nesse fluxo sem decisão consciente. Detalhe em `docs/knowledge_privacy.md`.
+- Migração e backup seguem cópia verificada com hashes: `docs/knowledge_migration.md` e `docs/backup_restore.md`.
 
 ## 🧰 Tools (ferramentas MCP)
 
-### `consultar_legislacao_oficial`
+### Convenção de taxas: fração × `_pct` legado
+
+- **Tools novas** (econômicas/conhecimento): taxas em **fração** — `0.105` = 10,5%, `0.28` = 28%.
+- **Tools legadas**: parâmetros com sufixo **`_pct`** em **pontos percentuais** — `10.5` = 10,5%, `28.0` = 28%.
+- Ao encadear uma tool na outra, converta (`fração = pct / 100`) e confira a ordem de grandeza. Defaults de alíquota das tools legadas são **premissas de cenário**, não alíquota oficial: confirme ano, regime, ente e redução na lei vigente antes de precificar ou recomendar.
+
+### Tools legadas (7, mantidas)
+
+#### `consultar_legislacao_oficial`
 Consulta o texto oficial de leis tributárias no Portal do Planalto e retorna os trechos que contêm o termo buscado.
 
 - `termo_busca` *(obrigatório)* — ex.: `"split payment"`, `"crédito presumido"`, `"alíquota zero"`
@@ -36,37 +82,37 @@ Consulta o texto oficial de leis tributárias no Portal do Planalto e retorna os
 
 > Exemplo de pedido ao agente: *"Consulta na LC 214 o que ela diz sobre split payment."*
 
-### `radar_noticias_reuters`
-Monitora notícias recentes de economia e tributação (Reuters, Valor, InfoMoney).
+#### `radar_noticias_reuters`
+Monitora notícias recentes de economia e tributação (Reuters, Valor, InfoMoney). Notícia é contexto e radar de mudança — nunca fundamento de alíquota ou regra.
 
 - `tema` — padrão: `"reforma tributaria impostos economia Brasil"`
 - `limite` — padrão: `6` notícias
 
 > Exemplo: *"Roda o radar de notícias sobre IBS e CBS hoje."*
 
-### `simular_reforma_tributaria`
+#### `simular_reforma_tributaria`
 Simula o impacto do IVA Dual e do Split Payment no caixa da empresa. Retorna débito, crédito, imposto líquido, retenção estimada do split, diferença mensal/anual e variação percentual da carga.
 
 - `faturamento_mensal` *(obrigatório)*
 - `insumos_com_credito_mensal` *(obrigatório)* — compras de fornecedores que geram crédito
 - `folha_pagamento_mensal` *(obrigatório)* — folha **não** gera crédito no IVA
-- `aliquota_atual_efetiva_pct` — padrão: `11.33`
-- `aliquota_iva_dual_pct` — padrão: `28.0` (cenário de IVA cheio; em 2027 use `10.5`)
-- `reducao_setorial_pct` — padrão: `0.0` (reduções da LC 214/2025)
+- `aliquota_atual_efetiva_pct` — padrão: `11.33` (**premissa de cenário**: substitua pela carga efetiva apurada do caso)
+- `aliquota_iva_dual_pct` — padrão: `28.0` (**premissa de cenário** de IVA cheio; para 2027, cenário de CBS de referência em torno de `10.5` — confirme a alíquota publicada para o ano/ente)
+- `reducao_setorial_pct` — padrão: `0.0` (reduções da LC 214/2025, conforme o setor)
 
 > Exemplo: *"Simula a reforma pra faturamento de 100 mil, insumos de 40 mil e folha de 25 mil."*
 
-### `gerar_planilha_simulador_excel`
+#### `gerar_planilha_simulador_excel`
 Gera uma planilha `.xlsx` formatada, com fórmulas dinâmicas de comparativo de impacto, em `output/`.
 
 - `nome_empresa` *(obrigatório)*
 - `faturamento_mensal`, `insumos_mensal`, `folha_mensal` *(obrigatórios)*
-- `aliquota_atual_pct` — padrão: `11.33`
-- `aliquota_iva_pct` — padrão: `28.0`
+- `aliquota_atual_pct` — padrão: `11.33` (premissa de cenário)
+- `aliquota_iva_pct` — padrão: `28.0` (premissa de cenário)
 
 > Exemplo: *"Gera a planilha do simulador pra minha empresa com esses números."*
 
-### `consultar_biblioteca_privada`
+#### `consultar_biblioteca_privada`
 Busca um termo nos arquivos de `knowledge_base/` (`.md`, `.txt`, `.pdf` via `pypdf`) e retorna os trechos com nome do arquivo e página (marcador `<!-- página N -->` nos `.md` convertidos) ou seção. Se nada for encontrado, diz — nunca inventa trecho.
 
 - `termo` *(obrigatório)* — ex.: `"propósito negocial"`, `"desconsideração"`
@@ -74,7 +120,7 @@ Busca um termo nos arquivos de `knowledge_base/` (`.md`, `.txt`, `.pdf` via `pyp
 
 > Exemplo: *"Consulta na biblioteca o que os livros dizem sobre propósito negocial."*
 
-### `gerar_documento_word`
+#### `gerar_documento_word`
 Gera um `.docx` formatado em `output/` a partir de markdown simples (`#`/`##`/`###` headings, `-` listas, `1.` listas numeradas, parágrafos). Ideal para pareceres, minutas de holding e notificações.
 
 - `titulo` *(obrigatório)*
@@ -83,16 +129,46 @@ Gera um `.docx` formatado em `output/` a partir de markdown simples (`#`/`##`/`#
 
 > Exemplo: *"Gera o parecer em Word com esse conteúdo."*
 
-### `consultar_indicadores_bcb`
-Consulta a API aberta do Banco Central (`api.bcb.gov.br`, séries SGS): **Selic meta** (432), **CDI** (12), **IPCA acumulado 12 meses** (433) e **Dólar PTAX venda** (1), com data e fonte. Se a rede bloquear alguma série, informa o erro sem inventar valor.
+#### `consultar_indicadores_bcb`
+Consulta a API aberta do Banco Central (`api.bcb.gov.br`, séries SGS), com data de referência e fonte. Se a rede bloquear alguma série, informa o erro sem inventar valor. **Periodicidades — não confunda:**
+
+| Indicador | Série SGS | Unidade | Leitura correta |
+|---|---|---|---|
+| Selic meta | 432 | % ao ano | Meta vigente definida pelo Copom |
+| CDI | 12 | % **ao dia** | Anualizar capitalizando em 252 dias úteis: `(1 + cdi_diario)^252 − 1` |
+| IPCA | 433 | % **no mês** | Acumulado é produto dos fatores: `Π(1 + ipca_mes) − 1` (12m = últimos 12 meses) |
+| Dólar PTAX venda | 1 | R$/US$ | Cotação do dia útil; em fim de semana/feriado vale a última |
+
+Detalhe e conversões em `references/indicadores_macroeconomicos.md`.
 
 > Exemplo: *"Puxa Selic, CDI e IPCA do BCB antes de calcular o consórcio."*
+
+### Tools novas de conhecimento (biblioteca)
+
+| Tool | O que faz |
+|---|---|
+| `catalogar_biblioteca_privada` | Inventário do acervo: arquivos, categorias, tamanhos, páginas/marcadores |
+| `indexar_biblioteca_privada` | (Re)constrói o índice FTS5 derivado a partir dos arquivos; nunca edita o acervo |
+| `pesquisar_doutrina` | Busca doutrinária ranqueada, com trecho + arquivo + página/seção |
+| `localizar_referencia_juridica` | Localiza dispositivo (artigo/parágrafo) na lei seca/biblioteca para validar citação |
+| `cruzar_doutrina_legislacao` | Confronta a afirmação doutrinária com o texto legal vigente; divergência é reportada e a lei prevalece |
+| `verificar_integridade_biblioteca` | Confere inventário × arquivos: faltantes, tamanhos, hashes, marcadores |
+| `gerar_referencias_bibliograficas` | Monta as referências apenas das obras efetivamente consultadas |
+
+### Tools novas econômicas (taxas em fração)
+
+| Tool | O que faz |
+|---|---|
+| `calcular_economia_anual` | Economia anual líquida da decisão, já abatidos os custos recorrentes da estrutura |
+| `analisar_investimento` | Payback (simples/descontado), ROI com horizonte e VPL com taxa declarada |
+| `custo_da_inercia` | Custo de esperar numa decisão já validada, por período e capitalizado |
+| `placar_do_caixa` | Painel mensal: carga efetiva, economia capturada, inércia, colchão do split, próxima decisão |
 
 ### Cache de leis
 `consultar_legislacao_oficial` salva a cópia da lei em `cache/` na primeira consulta bem-sucedida. Se o Planalto estiver lento/fora do ar, a resposta vem do cache, identificando a data do download. A pasta `cache/` está no `.gitignore`.
 
 ### Prompt `anti_leon_persona`
-Carrega no agente a persona completa: estrategista tributário sênior, engenheiro financeiro, especialista em blindagem patrimonial, com sátira ácida sobre a voracidade fiscal e foco absoluto em **elisão fiscal legal** (LC 214/2025, LC 227/2026), proteção societária e fluxo de caixa.
+Carrega no agente a persona completa: estrategista tributário sênior, engenheiro financeiro, especialista em blindagem patrimonial, com sátira ácida calibrada sobre a voracidade fiscal (máx. 2 linhas, fora de tabelas/cálculos) e foco absoluto em **elisão fiscal legal** (LC 214/2025, LC 227/2026), proteção societária e fluxo de caixa.
 
 ---
 
@@ -128,6 +204,8 @@ python server.py
 
 > ⚠️ **Atenção à versão do `mcp`:** o `requirements.txt` fixa `mcp>=1.2.0,<2`. Na v2 o FastMCP mudou de nome e o import quebra. Não “atualize” sem ajustar o código.
 
+> 📚 **Biblioteca privada:** o repositório não contém os livros integrais (direitos autorais). Para usar a pesquisa doutrinária, coloque seus arquivos em `knowledge_base/`, registre-os em `knowledge_base/INDEX.md`, rode `indexar_biblioteca_privada` e confira com `verificar_integridade_biblioteca`. Ver `docs/knowledge_base.md`.
+
 ### Registro no Antigravity
 Adicione em `~/.gemini/config/mcp_config.json` (ajuste os caminhos absolutos):
 
@@ -152,28 +230,65 @@ claude mcp add anti-leon -- /caminho/absoluto/anti-leon-mcp/.venv/bin/python /ca
 
 Depois, digite `/mcp` no chat (ou clique em **Refresh** no menu de MCP Servers do Antigravity) e confira se **`anti-leon`** aparece conectado.
 
+## 🧪 Testes e verificação
+
+- **Importação:** `python -c "import server; print('IMPORT_OK')"` deve imprimir `IMPORT_OK` (com o venv ativo).
+- **Tools no cliente:** após registrar, confira no cliente MCP se `anti-leon` aparece conectado e lista as tools legadas e novas.
+- **Acervo:** `catalogar_biblioteca_privada` e `verificar_integridade_biblioteca` devem fechar sem divergência; busca de controle com termo conhecido deve retornar trecho com arquivo/página.
+- **Indicadores:** `consultar_indicadores_bcb` deve trazer série, valor e data; falha de rede deve ser reportada, nunca preenchida com valor inventado.
+- **Cálculos:** confira a ordem de grandeza ao encadear tools (fração × `_pct`) e refaça um caso simples à mão (ex.: economia anual do exemplo em `references/economia_anual.md`).
+
 ---
 
 ## 💡 Dicas de uso
 
-- **Alimente a base:** jogue livros, PDFs, contratos e planilhas do cliente em `knowledge_base/` — a metodologia prioriza esses documentos antes de qualquer busca externa.
-- **2027 não é 28%:** na transição, a CBS de referência é 10,5% (10,4% com a redução) e o IBS é 0,1%. Rode a simulação com `aliquota_iva_dual_pct=10.5` para 2027 e com `28` para o cenário de IVA cheio. ICMS/ISS continuam existindo na transição — não confunda com carga total.
-- **Crédito é arma:** a simulação mostra na hora quanto vale comprar de fornecedor que gera crédito. Use isso para renegociar fornecedor informal/Simples sem crédito.
+- **Alimente a base:** jogue livros, PDFs e documentos em `knowledge_base/` e registre no `INDEX.md` — a metodologia consulta a biblioteca primeiro (prioridade contextual) e valida na lei (prioridade normativa). Atenção à privacidade dos trechos (`docs/knowledge_privacy.md`).
+- **2027 não é IVA cheio:** na transição, a CBS de referência fica em torno de 10,5% (10,4% com a redução) e o IBS em 0,1%, conforme o material oficial da Receita — confirme a alíquota publicada para o ano/ente antes de simular. Rode o cenário de 2027 e o de IVA cheio separadamente; ICMS/ISS continuam existindo na transição — não confunda com carga total.
+- **Default não é alíquota oficial:** os padrões `11.33`/`28.0` das tools legadas são premissas de cenário. Substitua pela carga efetiva apurada e pela alíquota vigente do caso.
+- **Crédito é arma:** a simulação mostra quanto vale comprar de fornecedor que gera crédito aproveitável. Use isso para renegociar fornecedor informal/Simples sem crédito — lembrando que crédito só vira economia se houver documento idôneo, recolhimento confirmado e saída para absorver.
 - **Folha pesa:** mão de obra não gera crédito no IVA. Se o peso da folha no faturamento for alto, o impacto da reforma morde mais forte — o simulador expõe esse número.
-- **Valide antes de afirmar:** peça ao agente para confirmar artigo e alíquota com `consultar_legislacao_oficial` antes de qualquer recomendação. Opinião sem lei é só barulho.
+- **Valide antes de afirmar:** peça ao agente para confirmar artigo e alíquota com `consultar_legislacao_oficial` e fechar com o bloco de fontes. Opinião sem lei é só barulho.
 - **Planilha é entregável:** gere o `.xlsx`, ajuste as premissas nas células de entrada e apresente o comparativo. As fórmulas são vivas.
-- **Saída organizada:** planilhas geradas caem em `output/` e já estão no `.gitignore` — dado de cliente não vai para o Git.
+- **Saída organizada:** planilhas e documentos gerados caem em `output/` e estão no `.gitignore` — dado de cliente não vai para o Git.
 - **Começando do zero?** Peça o onboarding Raio-X: 6 dados, classificação na Fase 0–3 e Plano de 90 Dias. O ANTI LEON bloqueia estrutura fora da sua fase (holding sem patrimônio é queimar caixa).
-- **Dia do CFO:** 1× por mês, jogue extratos/DRE/guias e saia com o Painel de 5 Números, o valor exato do aporte e as mensagens prontas para contador/advogado/banco — delegação sem ficar cego.
+- **Dia do CFO:** 1× por mês, jogue extratos/DRE/guias e saia com o Painel de 5 Números, o placar do caixa, o valor exato do aporte e as mensagens prontas para contador/advogado/banco — delegação sem ficar cego.
 - **Caixa curto? Operação Custo Zero:** MEI roda sem contador por lei; ME/EPP paga só o carimbo técnico em plano online básico. Stack oficial gratuita (App MEI, NFS-e nacional, e-CAC/DTE, assinatura gov.br, Registrato) + Pasta Única mensal de 15 minutos — organização você faz de graça, profissional só onde a lei exige.
+
+## ⚠️ Limitações
+
+- **Não substitui profissional habilitado:** contador e advogado tributarista validam o caso concreto, assinam onde a lei exige e respondem tecnicamente. O ANTI LEON prepara, calcula, audita e delega — não assina por ninguém.
+- **Lei muda e regulamentação sai depois:** alíquotas, listas setoriais e regras de transição dependem de lei complementar, Comitê Gestor e regulamentação. Onde houver `[CONFIRMAR]`, valide no texto vigente antes de precificar, assinar ou emitir nota.
+- **Simulação é cenário:** resultado depende das premissas (faturamento, insumos com crédito, folha, alíquotas). Premissa errada, conclusão errada — por isso o bloco de fontes e premissas é obrigatório.
+- **Biblioteca tem data e ruído:** doutrina anterior à norma vigente descreve outro sistema; conversão/OCR pode esconder trecho. Busca não é leitura, e ausência de resultado não prova inexistência.
+- **Rede pode falhar:** Planalto, Google News e API do BCB dependem de conectividade; cache de leis ajuda, mas indicador sem consulta não se inventa.
+- **Privacidade do fluxo do agente:** trechos da biblioteca e documentos colados podem ir ao provedor do modelo (ver seção de privacidade).
+- **Compatibilidade:** `mcp>=1.2.0,<2`; Python 3.10+ (testado em 3.12). Atualizar o `mcp` para a v2 sem ajustar o código quebra o servidor.
+
+## 📖 Política de fontes
+
+- Toda análise relevante fecha com **bloco obrigatório de fontes**: lei (dispositivo + vigência + onde conferido), doutrina efetivamente consultada (arquivo/página ou seção), dados (série BCB/data, documento do cliente ou "informado pelo usuário"), premissas e itens `[CONFIRMAR]`/`[FALTA]`.
+- **Nunca inventar** página, autor, edição, artigo, alíquota ou jurisprudência. Sem verificação, marca-se `[CONFIRMAR]` com o caminho de validação.
+- Notícia é radar/contexto; cartilha simplifica; doutrina interpreta; **lei vigente decide**. Referências bibliográficas listam só o que foi consultado.
+- Regras completas em `references/citacao_e_evidencias.md`.
 
 ## 📁 Estrutura do projeto
 
 ```text
 anti-leon-mcp/
-├── server.py            # Servidor MCP (FastMCP) com 7 tools + persona
-├── SKILL.md             # Persona, triagem, Blindagem CARF, Raio-X, CFO/Family Office
+├── server.py            # Servidor MCP (FastMCP): 7 tools legadas + tools novas + persona
+├── SKILL.md             # Persona, Método LEÃO, triagem, Blindagem CARF, Raio-X, CFO/Family Office
+├── README.md            # Este arquivo (3.0)
+├── CHANGELOG.md         # Histórico de versões
+├── AGENTS.md            # Regras de preservação/método para agentes futuros
 ├── references/          # Guias modulares da skill
+│   ├── metodo_leao.md          # LEÃO, protocolo de prioridade, proporcionalidade
+│   ├── biblioteca_privada.md   # Acervo, tools de conhecimento, limites/autorais
+│   ├── pesquisa_doutrinaria.md # Protocolo de pesquisa e cruzamento com a lei
+│   ├── citacao_e_evidencias.md # Bloco obrigatório de fontes; nunca inventar
+│   ├── integridade_acervo.md   # Preservação absoluta, inventário, backup
+│   ├── indicadores_macroeconomicos.md # BCB/SGS 432/12/433/1 e conversões
+│   ├── engenharia_economica.md # Economia anual, payback, ROI, VPL, inércia, placar
+│   ├── economia_anual.md       # Definição/cálculo da economia anual líquida
 │   ├── reforma_ibs_cbs.md      # LC 214/227, reduções, split, Simples híbrido
 │   ├── holdings_sucessao.md    # Holding, ITBI/ITCMD, offshore, acordo de sócios
 │   ├── leiloes_consorcios.md   # Arrematação, CET consórcio, ativos isentos
@@ -183,8 +298,14 @@ anti-leon-mcp/
 │   ├── dia_do_cfo.md           # CFO: onboarding Raio-X, rotina mensal, trimestral
 │   ├── delegacao_pronta.md     # CFO: mensagens prontas contador/advogado/banco
 │   └── stack_custo_zero.md     # Custo Zero: fronteira legal, stack gov.br, Pasta Única
+├── docs/                # Documentação da base de conhecimento
+│   ├── knowledge_base.md       # Organização e consulta do acervo
+│   ├── knowledge_migration.md  # Migração por cópia verificada
+│   ├── knowledge_privacy.md    # Trechos podem ir ao provedor do modelo
+│   ├── knowledge_indexing.md   # Índice FTS5 derivado e diagnóstico
+│   └── backup_restore.md       # Backup verificado e restauração segura
 ├── requirements.txt     # mcp<2, httpx, openpyxl, beautifulsoup4, pypdf, python-docx
-├── knowledge_base/      # Livros/documentos (integrais locais; essenciais no Git)
+├── knowledge_base/      # Livros/documentos (integrais locais; essenciais/lei seca no Git)
 ├── cache/               # Cópias locais das leis do Planalto (ignorado pelo Git)
 ├── output/              # Planilhas e documentos gerados (ignorados pelo Git)
 └── .gitignore
@@ -195,6 +316,8 @@ anti-leon-mcp/
 - **Elisão fiscal legal, sempre.** Sonegação é crime e não entra na conversa.
 - Estratégia sem base legal validada não é estratégia, é aposta.
 - Número sem premissa explícita não é simulação, é chute.
+- Fonte sem localização não é citação, é boato.
+- Acervo não se apaga, não se edita e não se publica: preserva-se.
 
 ---
 
