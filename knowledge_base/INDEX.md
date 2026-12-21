@@ -17,6 +17,8 @@ Conversão integral dos PDFs enviados pelo Alex para Markdown em 2026-12-21 (pdf
 | A Psicologia do Dinheiro | Dan Ariely e Jeff Kreisler | `psicologia-do-dinheiro-ariely.md` | 266 | 0,54 MB | ~85.180 | 5 |
 | Dinheiro, Dinheiro | João Sayad | `dinheiro-dinheiro-sayad.md` | 288 | 0,50 MB | ~78.080 | 3 |
 | The Millionaire Master Plan | Roger James Hamilton (inglês) | `millionaire-master-plan-hamilton.md` | 236 | 0,43 MB | ~75.367 | 2 |
+| Contabilidade Rural — Uma Abordagem Decisorial | Silvio Aparecido Crepaldi | `contabilidade-rural-crepaldi.md` | 456 | 0,95 MB | ~117.646 | 12 |
+| Direito Empresarial — Volume Único | André Luiz Santa Cruz Ramos | `direito-empresarial-santa-cruz.md` | 1.571 | 3,48 MB | ~504.994 | 32 |
 
 ## Para que serve cada um
 
@@ -30,6 +32,8 @@ Conversão integral dos PDFs enviados pelo Alex para Markdown em 2026-12-21 (pdf
 - **Ariely & Kreisler — A Psicologia do Dinheiro:** vieses e irracionalidade financeira (relatividade, contabilidade mental, dor de pagar, ancoragem, aversão à perda, autocontrole). Uso no ANTI LEON: defesa comportamental em consumo, investimento, negociação e decisão tributária — usar vieses para desenhar processo, não para manipular terceiros. Edição brasileira Sextante 2019 (original 2017).
 - **Sayad — Dinheiro, Dinheiro:** moeda, inflação, juros, câmbio e política econômica brasileira. Uso no ANTI LEON: contexto macro para decisão tributária/financeira e proteção contra inflação/desvalorização. Edição de 2015 — pré-pandemia, pré-Pix e pré-Reforma Tributária; números da época não são transplantáveis.
 - **Hamilton — The Millionaire Master Plan:** perfis de geração de riqueza (Dynamo/Blaze/Tempo/Steel), níveis de riqueza por fluxo e alavancagem por perfil. Uso no ANTI LEON: diagnóstico de estágio/perfil e sequência de acumulação, com ceticismo — framework útil separado do marketing de promessa. Edição de 2014, em inglês.
+- **Crepaldi — Contabilidade Rural:** custos de produção, pecuária/avicultura, fluxo de caixa rural, tributação do produtor PF/PJ e agroindústria, parceria × arrendamento. Uso no ANTI LEON: decisão no agro, PF × PJ rural, holding rural e sucessão. Edição Atlas/GEN 2016 (8ª) — pré-Reforma Tributária; validar IBS/CBS do agro, LCDPR e regras atuais de IRPF rural.
+- **Santa Cruz Ramos — Direito Empresarial:** teoria da empresa, empresário, estabelecimento/trespasse, propriedade industrial, societário, títulos de crédito, contratos empresariais, falência/recuperação e ME/EPP, com jurisprudência do STJ. Uso no ANTI LEON: estruturação, proteção patrimonial, crédito B2B, contratos e crise. Edição de 2020 (10ª) — ainda trata EIRELI; conferir SLU/fim da EIRELI (2021), Lei 14.112/2020 e mudanças posteriores.
 - **Sabatier — Liberdade Financeira:** níveis de liberdade financeira, "seu número", taxa de poupança, orçamento, renda extra, investimentos e viver de renda. Uso no ANTI LEON: inteligência financeira PF, fluxo de caixa e multiplicação de patrimônio.
 
 ## Essencial (versão pública)
@@ -49,5 +53,7 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-ariely.md` | A Psicologia do Dinheiro — Dan Ariely e Jeff Kreisler | ~18,5 KB |
 | `essencial-sayad.md` | Dinheiro, Dinheiro — João Sayad | ~20 KB |
 | `essencial-hamilton.md` | The Millionaire Master Plan — Roger James Hamilton | ~15,7 KB |
+| `essencial-crepaldi.md` | Contabilidade Rural — Silvio Aparecido Crepaldi | ~10,3 KB |
+| `essencial-santa-cruz.md` | Direito Empresarial — André Luiz Santa Cruz Ramos | ~10,5 KB |
 
-> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
+> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
