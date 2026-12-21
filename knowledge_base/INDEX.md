@@ -2,7 +2,7 @@
 
 Base doutrinária prioritária da metodologia ANTI LEON: consultar estes livros antes de busca externa, validar artigos/alíquotas na legislação oficial e só então simular.
 
-Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 24 livros.**
+Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 25 livros.**
 
 | Livro | Autor | Arquivo | Páginas | Tamanho do .md | Palavras (aprox.) | Páginas sem texto |
 |---|---|---|---:|---:|---:|---:|
@@ -30,6 +30,7 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 | Guia Suno de Contabilidade para Investidores | Tiago Reis e Jean Tosetto | `guia-suno-contabilidade-reis.md` | 123 | 0,15 MB | ~21.724 | 11 |
 | Administração Financeira para Pequenas e Médias Empresas | Thiago Souza Araújo | `administracao-financeira-pme-araujo.md` | 116 | 0,12 MB | ~18.269 | 3 |
 | Empreendedores Inteligentes Enriquecem Mais | Gustavo Cerbasi | `empreendedores-inteligentes-cerbasi.md` | 244 | 0,35 MB | ~51.578 | 3 |
+| Curso de Direito do Trabalho | Maurício Godinho Delgado | `curso-direito-trabalho-delgado.md` | 1.776 | 5,64 MB | ~758.102 | 9 |
 
 ## Para que serve cada um
 
@@ -59,6 +60,8 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 - **Reis & Tosetto — Guia Suno de Contabilidade para Investidores:** leitura de balanço/DRE/DFC e indicadores para investir. Uso no ANTI LEON: roteiro de leitura de demonstrações e red flags. 1ª ed. 2018 — dados/exemplos datados, validar normas e reforma tributária.
 - **Araújo — Administração Financeira para PMEs:** caixa, capital de giro, precificação, crédito e gestão financeira da pequena/média empresa. Uso no ANTI LEON: Dia do CFO, Painel de 5 Números e disciplina PF x PJ. Editora Viseu, ano não confirmado nas páginas extraíveis (referências de 2019/2020) — validar Pix, crédito e reforma IBS/CBS.
 - **Cerbasi — Empreendedores Inteligentes Enriquecem Mais:** inteligência financeira do empreendedor (empresa como investimento, pró-labore x remuneração do capital, capital de giro, ponto de equilíbrio, indicadores). Uso no ANTI LEON: PF x PJ, reserva em duas gavetas e leitura por fases 0–3. Sextante 2016 — pré-Pix, fiscal pouco detalhado; dividendos isentos da época marcados [CONFIRMAR].
+
+- **Delgado — Curso de Direito do Trabalho:** direito individual e coletivo completo (vínculo, terceirização, contrato, jornada, remuneração, rescisão, estabilidade/FGTS, negociação coletiva). Uso no ANTI LEON: risco trabalhista do empresário — pejotização, terceirização, passivo de folha/eSocial e folha sem crédito no IVA. 18ª ed. LTr 2019 (atualizada até 31.12.2018, já com a Reforma Trabalhista) — validar leis e jurisprudência posteriores (pandemia, igualdade salarial, FGTS Digital, STF/TST) e a Reforma Tributária.
 
 ## Essencial (versão pública)
 
@@ -90,5 +93,6 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-suno.md` | Guia Suno de Contabilidade para Investidores — Reis & Tosetto | ~18,2 KB |
 | `essencial-araujo-pme.md` | Administração Financeira para PMEs — Thiago Souza Araújo | ~20,0 KB |
 | `essencial-empreendedores-cerbasi.md` | Empreendedores Inteligentes Enriquecem Mais — Gustavo Cerbasi | ~19,5 KB |
+| `essencial-delgado.md` | Curso de Direito do Trabalho — Maurício Godinho Delgado | ~14,9 KB |
 
-> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`, `curso-pratico-contabilidade-tiburcio.md`, `guia-suno-contabilidade-reis.md`, `administracao-financeira-pme-araujo.md`, `empreendedores-inteligentes-cerbasi.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
+> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`, `curso-pratico-contabilidade-tiburcio.md`, `guia-suno-contabilidade-reis.md`, `administracao-financeira-pme-araujo.md`, `empreendedores-inteligentes-cerbasi.md`, `curso-direito-trabalho-delgado.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
