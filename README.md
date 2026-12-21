@@ -2,11 +2,11 @@
 
 # 🦁 ANTI LEON — Inteligência Tributária, Blindagem Patrimonial e Engenharia Financeira
 
-> **O leão ruge. A gente calcula, planeja e passa por cima — dentro da lei.**
+> **O leão ruge. Você calcula, planeja e decide dentro da lei.**
 
-O **ANTI LEON** é um servidor **MCP (Model Context Protocol)** local que transforma seu agente de IA (Antigravity, Claude Code ou qualquer cliente MCP) num estrategista tributário sênior: reforma tributária, elisão fiscal legal, holdings, blindagem patrimonial, simulação de IBS/CBS e Split Payment, radar de notícias fiscais e planilhas de impacto prontas para decisão.
+O ANTI LEON transforma seu agente de IA (Antigravity, Claude Code ou qualquer cliente MCP) num estrategista tributário sênior. Ele simula a reforma (IBS e CBS), compara regimes, analisa holdings e quantifica cada decisão em economia anual, payback, ROI e VPL.
 
-Enquanto o governo inventa imposto novo com nome bonito e a oposição faz live indignada, o ANTI LEON faz o que importa: **número, lei e fluxo de caixa**. Sem sonegação, sem achismo e sem recomendação sem fonte: contador, BPO e advogado entram como terceiros auditados e gerenciados — execução delegada, auditoria e decisão com você.
+Enquanto a carga cresce, o ANTI LEON mede quanto você pode legalmente deixar de perder. **Número, lei e fluxo de caixa. Sem achismo.**
 
 **Versão 3.2.0** — Método LEÃO, biblioteca privada indexada (FTS5), engenharia econômica expandida (34 tools: regimes, holding, leilão, consórcio, valuation, cenários, capital de giro, patrimônio, PF×PJ, folha, precificação, dashboard), busca semântica local TF-IDF e OCR opcional. A 3.2.0 é a release de correções da auditoria sobre a Etapa 5 (3.1): validação de entrada, erros estruturados, cache de legislação com TTL, confinamento do OCR e suíte de testes que roda em clone limpo, sem binários de fixture (detalhe no `CHANGELOG.md`). Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
 
