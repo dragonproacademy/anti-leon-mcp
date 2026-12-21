@@ -2,7 +2,7 @@
 
 Base doutrinária prioritária da metodologia ANTI LEON: consultar estes livros antes de busca externa, validar artigos/alíquotas na legislação oficial e só então simular.
 
-Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 17 livros.**
+Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 20 livros.**
 
 | Livro | Autor | Arquivo | Páginas | Tamanho do .md | Palavras (aprox.) | Páginas sem texto |
 |---|---|---|---:|---:|---:|---:|
@@ -23,6 +23,9 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 | Tudo o que você precisa saber sobre economia | Alfred Mill | `tudo-sobre-economia-mill.md` | EPUB — introdução + 64 capítulos | 0,45 MB | ~69.183 | — |
 | Os muito, muito ricos e como eles conseguiram chegar lá | Max Gunther | `muito-muito-ricos-gunther.md` | 328 | 0,77 MB | ~122.370 | 1 |
 | Quit Like a Millionaire | Kristy Shen e Bryce Leung (inglês) | `quit-like-a-millionaire-shen.md` | 340 | 0,51 MB | ~84.576 | 3 |
+| Investimentos Inteligentes | Gustavo Cerbasi | `investimentos-inteligentes-cerbasi.md` | 298 | 0,55 MB | ~85.201 | 5 |
+| O Almanaque de Naval Ravikant | Eric Jorgenson (compilador) | `almanaque-naval-jorgenson.md` | 240 | 0,30 MB | ~47.104 | 16 |
+| As 48 Leis do Poder | Robert Greene | `48-leis-do-poder-greene.md` | 902 | 1,39 MB | ~223.271 | 7 |
 
 ## Para que serve cada um
 
@@ -43,6 +46,10 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 - **Mill — Tudo o que você precisa saber sobre economia:** curso introdutório em 64 capítulos (escassez, oferta/demanda/elasticidade, moeda/bancos, juros, câmbio, PIB/ciclos, inflação, políticas fiscal e monetária, crises). Uso no ANTI LEON: economia aplicada à decisão — juros reais, inflação e contratos, câmbio/hedge, incidência tributária por elasticidade. Editora Gente 2017 (original *Economics 101*, 2016) — pré-pandemia e EUA-cêntrico; números datados.
 - **Gunther — Os muito, muito ricos:** perfis e mecanismos de acumulação de grandes fortunas (participação valorizada, risco concentrado, ser dono vs. vender, franquias, imóveis). Uso no ANTI LEON: padrões de acumulação com ceticismo — viés de sobrevivência é o limite central (só vencedores, sem grupo de controle). Original de 1972, edição brasileira Best Business 2015.
 - **Shen & Leung — Quit Like a Millionaire:** FIRE na prática (taxa de poupança, número de independência, regra dos 4%/25x, cash cushion, yield shield, risco de sequência, arbitragem geográfica). Uso no ANTI LEON: independência financeira e retirada adaptadas ao Brasil (juros reais, tributação por produto/prazo, INSS/previdência, câmbio/inflação, saúde). TarcherPerigee 2019, em inglês — contexto norte-americano não transplantável sem ajuste.
+
+- **Cerbasi — Investimentos Inteligentes:** estratégia de investimento PF (reserva, alocação por idade/risco, rebalanceamento, tributação por produto/prazo). Uso no ANTI LEON: alocação e eficiência tributária da carteira PF. Edição revisada Sextante 2013 — regras tributárias/produtos podem ter mudado; validar antes de recomendar.
+- **Jorgenson — O Almanaque de Naval Ravikant:** riqueza (conhecimento específico, alavancagem código/mídia/capital/trabalho, equity, julgamento) e felicidade. Uso no ANTI LEON: alavancagem, participação societária e riqueza sem sorte, adaptados ao Brasil. Edição Intrínseca 2022 (original 2020) — contexto EUA/tech, não é recomendação financeira.
+- **Greene — As 48 Leis do Poder:** dinâmicas de poder, reputação, dependência e persuasão em leitura histórica. Uso no ANTI LEON: **apenas leitura de ambiente, negociação transparente e defesa contra manipulação** — nunca manipular clientes/parceiros/sócios. Edição Rocco 2017 (digital 2021) — viés histórico/anedótico, não é manual de conduta.
 
 ## Essencial (versão pública)
 
@@ -67,5 +74,8 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-mill.md` | Tudo o que você precisa saber sobre economia — Alfred Mill | ~19,6 KB |
 | `essencial-muito-ricos.md` | Os muito, muito ricos — Max Gunther | ~20 KB |
 | `essencial-quit-millionaire.md` | Quit Like a Millionaire — Kristy Shen e Bryce Leung | ~20 KB |
+| `essencial-cerbasi.md` | Investimentos Inteligentes — Gustavo Cerbasi | ~15,9 KB |
+| `essencial-naval.md` | O Almanaque de Naval Ravikant — Eric Jorgenson | ~19,4 KB |
+| `essencial-greene.md` | As 48 Leis do Poder — Robert Greene | ~18,2 KB |
 
-> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
+> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`, `investimentos-inteligentes-cerbasi.md`, `almanaque-naval-jorgenson.md`, `48-leis-do-poder-greene.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
