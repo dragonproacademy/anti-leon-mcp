@@ -2,7 +2,7 @@
 
 Base doutrinária prioritária da metodologia ANTI LEON: consultar estes livros antes de busca externa, validar artigos/alíquotas na legislação oficial e só então simular.
 
-Conversão integral dos PDFs enviados pelo Alex para Markdown em 2026-12-21 (pdftotext, com marcador `<!-- página N -->` por página; páginas sem texto extraível marcadas no arquivo). Sem resumo, sem corte.
+Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 17 livros.**
 
 | Livro | Autor | Arquivo | Páginas | Tamanho do .md | Palavras (aprox.) | Páginas sem texto |
 |---|---|---|---:|---:|---:|---:|
@@ -19,6 +19,10 @@ Conversão integral dos PDFs enviados pelo Alex para Markdown em 2026-12-21 (pdf
 | The Millionaire Master Plan | Roger James Hamilton (inglês) | `millionaire-master-plan-hamilton.md` | 236 | 0,43 MB | ~75.367 | 2 |
 | Contabilidade Rural — Uma Abordagem Decisorial | Silvio Aparecido Crepaldi | `contabilidade-rural-crepaldi.md` | 456 | 0,95 MB | ~117.646 | 12 |
 | Direito Empresarial — Volume Único | André Luiz Santa Cruz Ramos | `direito-empresarial-santa-cruz.md` | 1.571 | 3,48 MB | ~504.994 | 32 |
+| Os Axiomas de Zurique | Max Gunther | `axiomas-de-zurique-gunther.md` | EPUB — 12 capítulos (+16 axiomas menores) | 0,33 MB | ~52.330 | — |
+| Tudo o que você precisa saber sobre economia | Alfred Mill | `tudo-sobre-economia-mill.md` | EPUB — introdução + 64 capítulos | 0,45 MB | ~69.183 | — |
+| Os muito, muito ricos e como eles conseguiram chegar lá | Max Gunther | `muito-muito-ricos-gunther.md` | 328 | 0,77 MB | ~122.370 | 1 |
+| Quit Like a Millionaire | Kristy Shen e Bryce Leung (inglês) | `quit-like-a-millionaire-shen.md` | 340 | 0,51 MB | ~84.576 | 3 |
 
 ## Para que serve cada um
 
@@ -35,6 +39,10 @@ Conversão integral dos PDFs enviados pelo Alex para Markdown em 2026-12-21 (pdf
 - **Crepaldi — Contabilidade Rural:** custos de produção, pecuária/avicultura, fluxo de caixa rural, tributação do produtor PF/PJ e agroindústria, parceria × arrendamento. Uso no ANTI LEON: decisão no agro, PF × PJ rural, holding rural e sucessão. Edição Atlas/GEN 2016 (8ª) — pré-Reforma Tributária; validar IBS/CBS do agro, LCDPR e regras atuais de IRPF rural.
 - **Santa Cruz Ramos — Direito Empresarial:** teoria da empresa, empresário, estabelecimento/trespasse, propriedade industrial, societário, títulos de crédito, contratos empresariais, falência/recuperação e ME/EPP, com jurisprudência do STJ. Uso no ANTI LEON: estruturação, proteção patrimonial, crédito B2B, contratos e crise. Edição de 2020 (10ª) — ainda trata EIRELI; conferir SLU/fim da EIRELI (2021), Lei 14.112/2020 e mudanças posteriores.
 - **Sabatier — Liberdade Financeira:** níveis de liberdade financeira, "seu número", taxa de poupança, orçamento, renda extra, investimentos e viver de renda. Uso no ANTI LEON: inteligência financeira PF, fluxo de caixa e multiplicação de patrimônio.
+- **Gunther — Os Axiomas de Zurique:** 12 grandes axiomas + 16 menores sobre risco e especulação (saída pré-definida, cortar perda, anti-manada, mobilidade). Uso no ANTI LEON: framework de gestão de risco com ceticismo — separar disciplina de risco útil da apologia à especulação/concentração; não é recomendação de investimento. Edição brasileira Best Business 2016 (original 1980/1985) — texto de outra era de mercado e sem tributação brasileira.
+- **Mill — Tudo o que você precisa saber sobre economia:** curso introdutório em 64 capítulos (escassez, oferta/demanda/elasticidade, moeda/bancos, juros, câmbio, PIB/ciclos, inflação, políticas fiscal e monetária, crises). Uso no ANTI LEON: economia aplicada à decisão — juros reais, inflação e contratos, câmbio/hedge, incidência tributária por elasticidade. Editora Gente 2017 (original *Economics 101*, 2016) — pré-pandemia e EUA-cêntrico; números datados.
+- **Gunther — Os muito, muito ricos:** perfis e mecanismos de acumulação de grandes fortunas (participação valorizada, risco concentrado, ser dono vs. vender, franquias, imóveis). Uso no ANTI LEON: padrões de acumulação com ceticismo — viés de sobrevivência é o limite central (só vencedores, sem grupo de controle). Original de 1972, edição brasileira Best Business 2015.
+- **Shen & Leung — Quit Like a Millionaire:** FIRE na prática (taxa de poupança, número de independência, regra dos 4%/25x, cash cushion, yield shield, risco de sequência, arbitragem geográfica). Uso no ANTI LEON: independência financeira e retirada adaptadas ao Brasil (juros reais, tributação por produto/prazo, INSS/previdência, câmbio/inflação, saúde). TarcherPerigee 2019, em inglês — contexto norte-americano não transplantável sem ajuste.
 
 ## Essencial (versão pública)
 
@@ -55,5 +63,9 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-hamilton.md` | The Millionaire Master Plan — Roger James Hamilton | ~15,7 KB |
 | `essencial-crepaldi.md` | Contabilidade Rural — Silvio Aparecido Crepaldi | ~10,3 KB |
 | `essencial-santa-cruz.md` | Direito Empresarial — André Luiz Santa Cruz Ramos | ~10,5 KB |
+| `essencial-axiomas-zurique.md` | Os Axiomas de Zurique — Max Gunther | ~17,7 KB |
+| `essencial-mill.md` | Tudo o que você precisa saber sobre economia — Alfred Mill | ~19,6 KB |
+| `essencial-muito-ricos.md` | Os muito, muito ricos — Max Gunther | ~20 KB |
+| `essencial-quit-millionaire.md` | Quit Like a Millionaire — Kristy Shen e Bryce Leung | ~20 KB |
 
-> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
+> ⚠️ **Direitos autorais:** os textos integrais convertidos (`manual-direito-tributario-sabbag.md`, `direito-processual-tributario-dalla-pria.md`, `curso-direito-tributario-paulsen.md`, `direito-societario-mamede.md`, `planejamento-tributario-pf-carneiro.md`, `liberdade-financeira.md`, `contabilidade-financeira-salotti.md`, `manual-direito-comercial-ulhoa.md`, `psicologia-do-dinheiro-ariely.md`, `dinheiro-dinheiro-sayad.md`, `millionaire-master-plan-hamilton.md`, `contabilidade-rural-crepaldi.md`, `direito-empresarial-santa-cruz.md`, `axiomas-de-zurique-gunther.md`, `tudo-sobre-economia-mill.md`, `muito-muito-ricos-gunther.md`, `quit-like-a-millionaire-shen.md`) ficam **apenas locais**, para consulta privada. Não subir ao GitHub nem publicar — são obras comerciais protegidas. No repositório entram somente estes arquivos essenciais (síntese original) e este índice.
