@@ -1,3 +1,5 @@
+![ANTI LEON — MCP AI TAX](anti-leon-capa.png)
+
 # 🦁 ANTI LEON — Inteligência Tributária, Blindagem Patrimonial e Engenharia Financeira
 
 > **O leão ruge. A gente calcula, planeja e passa por cima — dentro da lei.**
