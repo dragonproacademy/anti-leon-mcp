@@ -60,14 +60,14 @@ Leitura ANTI LEON: rampa de 8 anos com convivência de regimes — contrato, pre
 
 ### Nanoempreendedor — figura nova da LC 214/2025
 
-- Pessoa física (sem CNPJ) dispensada de recolher IBS/CBS, com receita bruta anual de até R$ 40.500,00 (50% do limite do MEI citado), atividade permitida ao MEI e sem inscrição como MEI.
+- Pessoa física (sem CNPJ) dispensada de recolher IBS/CBS, com receita bruta anual de até R$ 40.500,00 (50% do limite do MEI citado), atividade permitida ao MEI e sem inscrição como MEI. Conferido na lei seca (2026-12-21): LC 214/2025, art. 26, IV — receita **inferior a 50% do limite do MEI** vigente, sem ter aderido ao MEI; logo o teto sobe junto com o MEI (2027: < R$ 55 mil se valer o teto de R$ 110 mil, sujeito à sanção da LOA 2027). Motorista/entregador: só 25% do recebido conta (art. 26, § 10).
 - Não emite NF, não contrata empregado, sem aposentadoria/benefícios previdenciários, não vende à administração pública nem acessa benefícios típicos do MEI.
 - O próprio guia diz que ainda não está claro como funcionará: falta regulamentação para medir o volume de negócios e, sem CNPJ, deve surgir alguma declaração/apuração pelo CPF [CONFIRMAR — não estruturar negócio sobre o nano antes da regulamentação; e ele não é “MEI grátis”, é dispensa sem proteção social].
 
 ### Pequeno produtor rural
 
 - Produtor rural PF ou PJ com receita anual de até R$ 3.600.000,00, e o produtor integrado, pode optar por não ser contribuinte de IBS/CBS e não recolher sobre as vendas; o adquirente pode se creditar de crédito presumido, para não haver perda competitiva.
-- Atenção a divergência interna do guia: na lista de alíquota zero consta isenção de IBS/CBS para produtor rural pessoa física com receita anual de até R$ 2 milhões. São tratamentos/limites diferentes citados em páginas diferentes [CONFIRMAR — conferir na LC 214/2025 qual limite vale para cada hipótese antes de orientar cliente rural].
+- Divergência interna do guia RESOLVIDA na lei seca (2026-12-21): na lista de alíquota zero o guia cita isenção para produtor rural PF até R$ 2 milhões, mas esse limite não consta da LC 214/2025. Vale o art. 164: produtor rural PF ou PJ com receita **inferior a R$ 3,6 milhões** no ano-calendário (e o integrado) não é contribuinte de IBS/CBS, com opção pelo regime regular (art. 165) e crédito presumido ao adquirente (art. 168). Não orientar cliente rural pelo número de R$ 2 milhões.
 
 ### Regimes especiais, alíquotas reduzidas e IS (resumo do guia)
 
