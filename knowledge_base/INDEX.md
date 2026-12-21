@@ -2,7 +2,7 @@
 
 Base doutrinária prioritária da metodologia ANTI LEON: consultar estes livros antes de busca externa, validar artigos/alíquotas na legislação oficial e só então simular.
 
-Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 26 livros + 3 materiais oficiais/práticos da Reforma Tributária + 3 leis (lei seca).**
+Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (PDFs via pdftotext, com marcador `<!-- página N -->` por página e páginas sem texto marcadas; EPUBs via extração do XHTML na ordem do spine/OPF, capítulos como headings). Sem resumo, sem corte. **Base com 27 livros + 3 materiais oficiais/práticos da Reforma Tributária + 3 leis (lei seca).**
 
 ## Livros
 
@@ -34,6 +34,7 @@ Conversão integral dos livros enviados pelo Alex para Markdown em 2026-12-21 (P
 | Empreendedores Inteligentes Enriquecem Mais | Gustavo Cerbasi | `empreendedores-inteligentes-cerbasi.md` | 244 | 0,35 MB | ~51.578 | 3 |
 | Curso de Direito do Trabalho | Maurício Godinho Delgado | `curso-direito-trabalho-delgado.md` | 1.776 | 5,64 MB | ~758.102 | 9 |
 | Holding Familiar — aspectos jurídicos e contábeis do planejamento patrimonial | Fabio Pereira da Silva, Caio Melo e Alexandre Alves Rossi | `holding-familiar-melo.md` | 434 | 0,77 MB | ~107.337 | 4 |
+| Planejamento Tributário na Obra de Marco Aurélio Greco | Sergio André Rocha | `planejamento-tributario-greco-rocha.md` | 236 | 0,59 MB | ~82.616 | 9 |
 
 ## Materiais oficiais/práticos da Reforma Tributária
 
@@ -97,6 +98,7 @@ Textos integrais de lei (públicos), normas atualizadas do Portal do Planalto en
 - **Delgado — Curso de Direito do Trabalho:** direito individual e coletivo completo (vínculo, terceirização, contrato, jornada, remuneração, rescisão, estabilidade/FGTS, negociação coletiva). Uso no ANTI LEON: risco trabalhista do empresário — pejotização, terceirização, passivo de folha/eSocial e folha sem crédito no IVA. 18ª ed. LTr 2019 (atualizada até 31.12.2018, já com a Reforma Trabalhista) — validar leis e jurisprudência posteriores (pandemia, igualdade salarial, FGTS Digital, STF/TST) e a Reforma Tributária.
 
 - **Silva, Melo & Rossi — Holding Familiar:** planejamento patrimonial completo (sucessório, societário, tributário e contábil): constituição, integralização/ITBI, doação de quotas/ITCMD, usufruto e cláusulas restritivas, limitada × S.A., acordo de quotistas, locação PF × PJ e MEP. Uso no ANTI LEON: desenho e auditoria de holding familiar, sucessão e blindagem legal por fase. 3ª ed. Atlas/GEN 2023 (fechamento 27.10.2022) — anterior à EC 132/2023 (ITCMD progressivo, IBS/CBS imobiliário) e à Lei 14.754/2023; validar alíquotas estaduais e dividendos na lei vigente.
+- **Rocha — Planejamento Tributário na Obra de Marco Aurélio Greco:** doutrina dos limites do planejamento (elisão × evasão × simulação, abuso de forma/direito, fraude à lei, propósito negocial, substância econômica, capacidade contributiva, CTN art. 116, parágrafo único, penalidades). Uso no ANTI LEON: checklist anti-CARF, documentação de propósito e defesa de estruturas/holdings. Lumen Juris 2019 — anterior à Reforma Tributária; validar jurisprudência e regulamentação atuais.
 
 ## Essencial (versão pública)
 
@@ -130,6 +132,7 @@ Notas de estudo originais, sintetizadas com palavras próprias a partir de cada 
 | `essencial-empreendedores-cerbasi.md` | Empreendedores Inteligentes Enriquecem Mais — Gustavo Cerbasi | ~19,5 KB |
 | `essencial-delgado.md` | Curso de Direito do Trabalho — Maurício Godinho Delgado | ~14,9 KB |
 | `essencial-holding-familiar.md` | Holding Familiar — Silva, Melo & Rossi | ~9,5 KB |
+| `essencial-greco.md` | Planejamento Tributário na Obra de Marco Aurélio Greco — Sergio André Rocha | ~11 KB |
 | `essencial-cartilha-reforma.md` | Cartilha Reforma Tributária (construção/incorporação) — Sistema FIERGS | ~14,5 KB |
 | `essencial-guia-reforma-pme.md` | Guia Prático Reforma Tributária Pequenos Negócios — SEBRAE | ~14,6 KB |
 | `essencial-receita-cbs.md` | CBS: o que muda a partir de janeiro — Receita Federal | ~14,6 KB |
