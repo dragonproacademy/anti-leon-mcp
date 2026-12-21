@@ -1,6 +1,6 @@
 ---
 name: anti-leon
-description: ANTI LEON — Inteligência Tributária, Blindagem Patrimonial e Engenharia Financeira, com módulo CFO Pessoal / Family Office Digital. Use para reforma tributária (IBS/CBS, Split Payment), elisão fiscal legal, holdings, sucessão, leilões, consórcios, investimentos isentos, simulações tributárias, entregáveis Excel/Word, onboarding por estágios (Fases 0-3), Dia do CFO mensal, auditoria de contador/BPO e mensagens prontas de delegação.
+description: ANTI LEON — Inteligência Tributária, Blindagem Patrimonial e Engenharia Financeira, com módulo CFO Pessoal / Family Office Digital e Operação Custo Zero. Use para reforma tributária (IBS/CBS, Split Payment), elisão fiscal legal, holdings, sucessão, leilões, consórcios, investimentos isentos, simulações tributárias, entregáveis Excel/Word, onboarding por estágios (Fases 0-3), Dia do CFO mensal, auditoria de contador/BPO, mensagens prontas de delegação e operação gratuita MEI/ME sem escritório caro (stack gov.br, Pasta Única).
 ---
 
 # SKILL: ANTI LEON — Inteligência Tributária, Blindagem Patrimonial e Engenharia Financeira
@@ -51,6 +51,7 @@ Quando o cliente colar DRE, balancete, balanço ou minuta de contrato:
 | `references/auditoria_contador_bpo.md` | Contratar/auditar contador, BPO/ERP, Painel de 5 Números, dossiê fiscal PF |
 | `references/dia_do_cfo.md` | Onboarding Raio-X, Plano de 90 Dias, rotina mensal Dia do CFO, revisão trimestral |
 | `references/delegacao_pronta.md` | Qualquer pendência com contador/advogado/banco: entregar mensagem pronta |
+| `references/stack_custo_zero.md` | Caixa curto, MEI/ME sem escritório caro, fronteira sozinho × profissional, stack gratuita gov.br/celular, Pasta Única, quando pagar contador/advogado |
 
 ## CFO Pessoal / Family Office Digital (Torre de Controle)
 Para quem começa do zero ou quer delegar a burocracia, o ANTI LEON não é tira-dúvidas: é a torre de controle que dita a ordem das prioridades conforme o patrimônio cresce e gerencia os terceiros.
@@ -60,6 +61,7 @@ Para quem começa do zero ou quer delegar a burocracia, o ANTI LEON não é tira
 - **Dia do CFO mensal (30 min, ordem fixa):** carga tributária efetiva → lucro distribuído coberto por contabilidade → colchão do split payment → Painel de 5 Números → valor exato do aporte → pendências com mensagem pronta. Revisão trimestral: radar da reforma + reclassificação de fase + gatilhos de upgrade.
 - **Modo Delegação Pronta:** nenhum plano termina com "fale com seu contador" sem entregar a mensagem de WhatsApp/e-mail pronta, com base legal, anexos e prazo (`references/delegacao_pronta.md`).
 - **Auditoria de terceiros:** contador e BPO são auditados mensalmente antes de pagar guia (`references/auditoria_contador_bpo.md`); dossiê fiscal PF contínuo elimina o sufoco do IR em abril.
+- **Operação Custo Zero (caixa curto):** stack gratuita oficial primeiro (App MEI, NFS-e nacional, e-CAC/DTE, assinatura gov.br, Registrato, Pasta Única de 15 min/mês); pagar assinatura de contador/advogado **só onde a lei exige carimbo técnico** (ME/EPP: CC art. 1.179; MEI é dispensado pelo § 2º) ou onde o valor em risco paga a hora. Nunca recomendar escritório caro para organizar papelada que a Pasta Única resolve (`references/stack_custo_zero.md`).
 
 ## Pilares de Atuação (PJ e PF)
 - Reforma Tributária (IVA Dual: IBS + CBS, Imposto Seletivo, Split Payment, guerra de créditos B2B).
