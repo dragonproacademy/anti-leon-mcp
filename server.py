@@ -1,4 +1,6 @@
+import json
 import os
+import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
@@ -19,8 +21,12 @@ def _http_client(timeout: float) -> httpx.AsyncClient:
     verify = os.environ.get("SSL_CERT_FILE") or True
     return httpx.AsyncClient(timeout=timeout, follow_redirects=True, proxy=proxy, trust_env=False, verify=verify)
 
-OUTPUT_DIR = Path("output")
+BASE_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = BASE_DIR / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
+KNOWLEDGE_DIR = BASE_DIR / "knowledge_base"
+CACHE_DIR = BASE_DIR / "cache"
+CACHE_DIR.mkdir(exist_ok=True)
 
 
 @mcp.prompt()
@@ -49,21 +55,41 @@ async def consultar_legislacao_oficial(
         "CTN_5172": "https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm",
     }
     url = urls[lei]
+    cache_file = CACHE_DIR / f"{lei}.json"
+
+    def _buscar(paragrafos: list[str], fonte: str) -> str:
+        matches = [p for p in paragrafos if termo_busca.lower() in p.lower()][:8]
+        if not matches:
+            return f"Nenhum trecho encontrado para '{termo_busca}' em {lei}. Fonte: {fonte}"
+        resultado = f"### Trechos em {lei} para '{termo_busca}'\nFonte: {fonte}\n\n"
+        for i, trecho in enumerate(matches, 1):
+            resultado += f"{i}. {trecho[:600]}\n\n"
+        return resultado
+
     try:
         async with _http_client(20.0) as client:
             resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
             resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         paragrafos = [p.get_text(" ", strip=True) for p in soup.find_all("p")]
-        matches = [p for p in paragrafos if termo_busca.lower() in p.lower()][:8]
-        if not matches:
-            return f"Nenhum trecho encontrado para '{termo_busca}' em {lei}. Fonte: {url}"
-        resultado = f"### Trechos em {lei} para '{termo_busca}'\nFonte: {url}\n\n"
-        for i, trecho in enumerate(matches, 1):
-            resultado += f"{i}. {trecho[:600]}\n\n"
-        return resultado
+        paragrafos = [p for p in paragrafos if p]
+        cache_file.write_text(
+            json.dumps(
+                {"lei": lei, "url": url, "baixado_em": datetime.now().isoformat(timespec="seconds"), "paragrafos": paragrafos},
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        return _buscar(paragrafos, url)
     except Exception as e:
-        return f"Erro ao acessar {url}: {str(e)}"
+        if cache_file.exists():
+            try:
+                dados = json.loads(cache_file.read_text(encoding="utf-8"))
+                fonte = f"cache local de {lei} (baixado em {dados.get('baixado_em', 'data desconhecida')}, origem {dados.get('url', url)}); rede falhou: {e}"
+                return _buscar(dados.get("paragrafos", []), fonte)
+            except Exception as cache_err:
+                return f"Erro ao acessar {url}: {e}. Cache local ilegível: {cache_err}"
+        return f"Erro ao acessar {url}: {e}. Sem cache local de {lei} (primeira consulta precisa de rede)."
 
 
 @mcp.tool()
@@ -209,6 +235,171 @@ def gerar_planilha_simulador_excel(
     file_path = OUTPUT_DIR / f"simulador_anti_leon_{safe_name}.xlsx"
     wb.save(file_path)
     return f"Planilha gerada com sucesso em: {file_path.resolve()}"
+
+
+@mcp.tool()
+def consultar_biblioteca_privada(termo: str, limite: int = 5) -> str:
+    """Busca um termo nos livros/documentos de knowledge_base/ (.md, .txt, .pdf) e devolve trechos com arquivo e página/seção."""
+    if not KNOWLEDGE_DIR.exists():
+        return "Pasta knowledge_base/ não existe. Coloque livros/documentos (.md, .txt, .pdf) nela."
+    termo_norm = termo.lower().strip()
+    if not termo_norm:
+        return "Informe um termo de busca."
+    resultados: list[str] = []
+
+    def _trecho(texto: str, pos: int, raio: int = 320) -> str:
+        ini = max(0, pos - raio)
+        fim = min(len(texto), pos + len(termo_norm) + raio)
+        return re.sub(r"\s+", " ", texto[ini:fim]).strip()
+
+    arquivos = sorted(
+        p for p in KNOWLEDGE_DIR.rglob("*") if p.is_file() and p.suffix.lower() in {".md", ".txt", ".pdf"}
+    )
+    for arquivo in arquivos:
+        if len(resultados) >= limite:
+            break
+        try:
+            if arquivo.suffix.lower() == ".pdf":
+                from pypdf import PdfReader
+
+                reader = PdfReader(str(arquivo))
+                for num_pagina, pagina in enumerate(reader.pages, 1):
+                    if len(resultados) >= limite:
+                        break
+                    texto = pagina.extract_text() or ""
+                    pos = texto.lower().find(termo_norm)
+                    if pos >= 0:
+                        resultados.append(
+                            f"**{arquivo.name}** — página {num_pagina}\n> {_trecho(texto, pos)}"
+                        )
+            else:
+                texto = arquivo.read_text(encoding="utf-8", errors="ignore")
+                # Divide por marcador de página quando existir
+                partes = re.split(r"<!--\s*página\s+(\d+)\s*-->", texto)
+                if len(partes) > 1:
+                    # partes: [antes, num1, texto1, num2, texto2, ...]
+                    for i in range(1, len(partes) - 1, 2):
+                        if len(resultados) >= limite:
+                            break
+                        num_pagina, trecho_pagina = partes[i], partes[i + 1]
+                        pos = trecho_pagina.lower().find(termo_norm)
+                        if pos >= 0:
+                            resultados.append(
+                                f"**{arquivo.name}** — página {num_pagina}\n> {_trecho(trecho_pagina, pos)}"
+                            )
+                else:
+                    # Sem marcador: localiza pela seção (heading) mais próxima
+                    for m in re.finditer(re.escape(termo_norm), texto.lower()):
+                        if len(resultados) >= limite:
+                            break
+                        cabecalhos = list(re.finditer(r"^#{1,3}\s+.+$", texto[: m.start()], flags=re.M))
+                        secao = cabecalhos[-1].group(0).strip("# ").strip() if cabecalhos else "início do documento"
+                        resultados.append(
+                            f"**{arquivo.name}** — seção: {secao}\n> {_trecho(texto, m.start())}"
+                        )
+        except Exception as e:
+            resultados.append(f"**{arquivo.name}** — erro ao ler: {e}")
+
+    if not resultados:
+        return (
+            f"Nenhum trecho encontrado para '{termo}' em knowledge_base/ "
+            f"({len(arquivos)} arquivo(s) .md/.txt/.pdf verificados). Nada foi inventado."
+        )
+    return f"### Biblioteca privada — '{termo}' ({len(resultados)} trecho(s))\n\n" + "\n\n".join(resultados)
+
+
+@mcp.tool()
+def gerar_documento_word(titulo: str, conteudo_markdown_simples: str, nome_arquivo: str) -> str:
+    """Gera um documento Word (.docx) formatado em output/ a partir de markdown simples (# headings, - listas, parágrafos)."""
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Pt
+
+    doc = Document()
+    estilo = doc.styles["Normal"]
+    estilo.font.name = "Calibri"
+    estilo.font.size = Pt(11)
+
+    cabecalho = doc.add_heading(titulo, level=0)
+    cabecalho.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    doc.add_paragraph(f"Gerado pelo ANTI LEON em {datetime.now().strftime('%d/%m/%Y %H:%M')}").italic = True
+
+    for linha in conteudo_markdown_simples.splitlines():
+        texto = linha.strip()
+        if not texto:
+            continue
+        if texto.startswith("### "):
+            doc.add_heading(texto[4:], level=3)
+        elif texto.startswith("## "):
+            doc.add_heading(texto[3:], level=2)
+        elif texto.startswith("# "):
+            doc.add_heading(texto[2:], level=1)
+        elif texto.startswith(("- ", "* ")):
+            doc.add_paragraph(texto[2:], style="List Bullet")
+        elif re.match(r"^\d+[.)]\s+", texto):
+            doc.add_paragraph(re.sub(r"^\d+[.)]\s+", "", texto), style="List Number")
+        else:
+            doc.add_paragraph(texto.replace("**", ""))
+
+    safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in nome_arquivo.strip().lower())
+    if not safe.endswith(".docx"):
+        safe += ".docx"
+    caminho = OUTPUT_DIR / safe
+    doc.save(caminho)
+    return f"Documento Word gerado com sucesso em: {caminho.resolve()}"
+
+
+@mcp.tool()
+async def consultar_indicadores_bcb() -> str:
+    """Consulta indicadores oficiais do Banco Central (SGS): Selic meta, CDI, IPCA acumulado 12m e Dólar PTAX venda."""
+    # Séries SGS: 432 Selic meta (% a.a.), 12 CDI (% a.d.), 433 IPCA mensal (%), 1 Dólar PTAX venda
+    series = {
+        "Selic meta (% a.a.)": (432, 1),
+        "CDI (% a.d.)": (12, 1),
+        "IPCA mensal (%) — acumular 12m": (433, 12),
+        "Dólar PTAX venda (R$)": (1, 1),
+    }
+    linhas: list[str] = []
+    erros: list[str] = []
+    async with _http_client(15.0) as client:
+        for nome, (codigo, qtd) in series.items():
+            url = (
+                f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados/ultimos/{qtd}"
+                f"?formato=json&_={int(datetime.now().timestamp())}"
+            )
+            try:
+                resp = await client.get(
+                    url,
+                    headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"},
+                )
+                resp.raise_for_status()
+                dados = resp.json()
+                if not dados:
+                    erros.append(f"{nome}: série {codigo} retornou vazia")
+                    continue
+                if codigo == 433 and len(dados) >= 2:
+                    acumulado = 1.0
+                    for item in dados:
+                        acumulado *= 1 + float(item["valor"]) / 100
+                    linhas.append(
+                        f"- **IPCA acumulado 12 meses:** {(acumulado - 1) * 100:.2f}% "
+                        f"(último mês: {dados[-1]['data']}, {dados[-1]['valor']}%)"
+                    )
+                else:
+                    ultimo = dados[-1]
+                    linhas.append(f"- **{nome}:** {ultimo['valor']} (data: {ultimo['data']})")
+            except Exception as e:
+                erros.append(f"{nome} (série {codigo}): {e}")
+    if not linhas:
+        return (
+            "Não foi possível consultar a API do Banco Central (api.bcb.gov.br) — "
+            "rede bloqueada ou serviço fora do ar. Erros: " + "; ".join(erros)
+            + ". Nenhum valor foi inventado; valide Selic/CDI/IPCA/PTAX manualmente antes de calcular."
+        )
+    saida = "### Indicadores BCB (fonte: api.bcb.gov.br, séries SGS)\n\n" + "\n".join(linhas)
+    if erros:
+        saida += "\n\nSéries que falharam: " + "; ".join(erros)
+    return saida
 
 
 if __name__ == "__main__":

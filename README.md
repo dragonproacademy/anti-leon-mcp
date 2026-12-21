@@ -16,6 +16,11 @@ Enquanto o governo inventa imposto novo com nome bonito e a oposição faz live 
 | **Radar de notícias fiscais** | Monitora Reuters, Valor Econômico e InfoMoney via Google News RSS |
 | **Simulador da Reforma Tributária** | Impacto do IVA Dual (IBS + CBS), créditos B2B, Split Payment e diferença mensal/anual no caixa |
 | **Planilha Excel dinâmica** | `.xlsx` com fórmulas vivas: mudou a premissa, o impacto recalcula sozinho |
+| **Biblioteca privada (RAG local)** | Busca nos livros/documentos de `knowledge_base/` (`.md`, `.txt`, `.pdf`) e devolve o trecho com arquivo e página |
+| **Documento Word** | `.docx` formatado (parecer, minuta, notificação) gerado em `output/` |
+| **Indicadores BCB ao vivo** | Selic, CDI, IPCA acumulado 12m e Dólar PTAX direto da API do Banco Central |
+| **Cache de leis** | Cópia local das leis do Planalto em `cache/` — se o portal cair, a consulta responde do cache com data |
+| **Skill multi-referência** | Guias modulares em `references/` (reforma, holdings/sucessão, leilões/consórcios, Excel/Word) carregados só quando o tema pede |
 | **Persona ANTI LEON** | Prompt pronto com postura capitalista, pró-mercado e foco 100% em elisão fiscal legal |
 | **Base de conhecimento local** | Seus livros, PDFs e documentos em `knowledge_base/` têm prioridade nas respostas |
 
@@ -58,6 +63,31 @@ Gera uma planilha `.xlsx` formatada, com fórmulas dinâmicas de comparativo de 
 - `aliquota_iva_pct` — padrão: `28.0`
 
 > Exemplo: *"Gera a planilha do simulador pra minha empresa com esses números."*
+
+### `consultar_biblioteca_privada`
+Busca um termo nos arquivos de `knowledge_base/` (`.md`, `.txt`, `.pdf` via `pypdf`) e retorna os trechos com nome do arquivo e página (marcador `<!-- página N -->` nos `.md` convertidos) ou seção. Se nada for encontrado, diz — nunca inventa trecho.
+
+- `termo` *(obrigatório)* — ex.: `"propósito negocial"`, `"desconsideração"`
+- `limite` — padrão: `5` trechos
+
+> Exemplo: *"Consulta na biblioteca o que os livros dizem sobre propósito negocial."*
+
+### `gerar_documento_word`
+Gera um `.docx` formatado em `output/` a partir de markdown simples (`#`/`##`/`###` headings, `-` listas, `1.` listas numeradas, parágrafos). Ideal para pareceres, minutas de holding e notificações.
+
+- `titulo` *(obrigatório)*
+- `conteudo_markdown_simples` *(obrigatório)*
+- `nome_arquivo` *(obrigatório)* — ex.: `"parecer-holding-familiar"`
+
+> Exemplo: *"Gera o parecer em Word com esse conteúdo."*
+
+### `consultar_indicadores_bcb`
+Consulta a API aberta do Banco Central (`api.bcb.gov.br`, séries SGS): **Selic meta** (432), **CDI** (12), **IPCA acumulado 12 meses** (433) e **Dólar PTAX venda** (1), com data e fonte. Se a rede bloquear alguma série, informa o erro sem inventar valor.
+
+> Exemplo: *"Puxa Selic, CDI e IPCA do BCB antes de calcular o consórcio."*
+
+### Cache de leis
+`consultar_legislacao_oficial` salva a cópia da lei em `cache/` na primeira consulta bem-sucedida. Se o Planalto estiver lento/fora do ar, a resposta vem do cache, identificando a data do download. A pasta `cache/` está no `.gitignore`.
 
 ### Prompt `anti_leon_persona`
 Carrega no agente a persona completa: estrategista tributário sênior, engenheiro financeiro, especialista em blindagem patrimonial, com sátira ácida sobre a voracidade fiscal e foco absoluto em **elisão fiscal legal** (LC 214/2025, LC 227/2026), proteção societária e fluxo de caixa.
@@ -136,11 +166,17 @@ Depois, digite `/mcp` no chat (ou clique em **Refresh** no menu de MCP Servers d
 
 ```text
 anti-leon-mcp/
-├── server.py            # Servidor MCP (FastMCP) com as 4 tools + persona
-├── SKILL.md             # Persona, metodologia e pilares do ANTI LEON
-├── requirements.txt     # Dependências (mcp<2, httpx, openpyxl, beautifulsoup4)
-├── knowledge_base/      # Documentos do cliente (prioridade máxima)
-├── output/              # Planilhas geradas (ignoradas pelo Git)
+├── server.py            # Servidor MCP (FastMCP) com 7 tools + persona
+├── SKILL.md             # Persona, triagem 5 variáveis, Blindagem CARF, Raio-X
+├── references/          # Guias modulares da skill
+│   ├── reforma_ibs_cbs.md      # LC 214/227, reduções, split, Simples híbrido
+│   ├── holdings_sucessao.md    # Holding, ITBI/ITCMD, offshore, acordo de sócios
+│   ├── leiloes_consorcios.md   # Arrematação, CET consórcio, ativos isentos
+│   └── excel_word_pro.md       # Padrões de entregáveis Excel/Word
+├── requirements.txt     # mcp<2, httpx, openpyxl, beautifulsoup4, pypdf, python-docx
+├── knowledge_base/      # Livros/documentos (integrais locais; essenciais no Git)
+├── cache/               # Cópias locais das leis do Planalto (ignorado pelo Git)
+├── output/              # Planilhas e documentos gerados (ignorados pelo Git)
 └── .gitignore
 ```
 
