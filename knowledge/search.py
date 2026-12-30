@@ -73,7 +73,8 @@ def _finalizar(candidatos: list[dict], termos, frases, limite: int) -> list[dict
 
 
 def _buscar_no_indice(indice: Path, termos, frases, limite,
-                      extensoes_norm, documento_norm) -> list[dict] | None:
+                      extensoes_norm, documento_norm,
+                      autor_norm=None) -> list[dict] | None:
     """Busca via SQLite; None se o índice não existe/está vazio de schema."""
     if not indice.is_file():
         return None
@@ -91,6 +92,15 @@ def _buscar_no_indice(indice: Path, termos, frases, limite,
                 f"d.extensao IN ({','.join('?' * len(extensoes_norm))})"
             )
             params.extend(sorted(extensoes_norm))
+        if autor_norm:
+            # Achado 11: autor filtra no SQL, antes do LIMIT — trecho
+            # do autor depois do corte não some mais do resultado.
+            conn.create_function(
+                "norm_texto", 1,
+                lambda valor: normalize_text(valor or ""),
+            )
+            filtros_sql.append("norm_texto(d.autor) LIKE ?")
+            params.append(f"%{autor_norm}%")
         # Filtro de documento é aplicado em Python (sem acentos) abaixo.
         where_extra = (" AND " + " AND ".join(filtros_sql)) if filtros_sql else ""
 
@@ -106,7 +116,10 @@ def _buscar_no_indice(indice: Path, termos, frases, limite,
                     f"SELECT {_CAMPOS} FROM chunks_fts "  # nosec B608
                     "JOIN chunks c ON c.id = chunks_fts.rowid "
                     "JOIN documents d ON d.arquivo = c.arquivo "
-                    f"WHERE chunks_fts MATCH ?{where_extra} LIMIT ?",
+                    # Achado 9: bm25 ordena por relevância ANTES do
+                    # corte; melhor trecho não fica fora do LIMIT.
+                    f"WHERE chunks_fts MATCH ?{where_extra} "
+                    "ORDER BY bm25(chunks_fts) LIMIT ?",
                     [consulta_fts, *params, teto],
                 ).fetchall()
                 candidatos = [dict(linha) for linha in linhas]
@@ -139,7 +152,8 @@ def _buscar_no_indice(indice: Path, termos, frases, limite,
 
 
 def _buscar_textual_direto(base: Path, termos, frases, limite,
-                           extensoes_norm, documento_norm) -> list[dict]:
+                           extensoes_norm, documento_norm,
+                           autor_norm=None) -> list[dict]:
     """Busca extraindo os arquivos na hora (sem índice)."""
     arquivos, _ignorados = scan_library(base)
     metadados_indice = load_index_metadata(base)
@@ -154,6 +168,10 @@ def _buscar_textual_direto(base: Path, termos, frases, limite,
         extra = metadados_indice.get(rel) or metadados_indice.get(caminho.name)
         if extra is not None:
             doc.metadata.preencher_ausentes(extra)
+        if autor_norm and autor_norm not in normalize_text(
+            doc.metadata.autor or ""
+        ):
+            continue
         candidatos.extend(
             {
                 "arquivo": rel,
@@ -180,6 +198,7 @@ def _buscar_textual_direto(base: Path, termos, frases, limite,
 
 def search_library(termo: str, limite: int = 10, base_dir=None, index_path=None,
                    *, extensoes=None, documento: str | None = None,
+                   autor: str | None = None,
                    atualizar_indice: bool = True) -> list[dict]:
     """Busca ``termo`` na biblioteca e devolve resultados ranqueados.
 
@@ -195,14 +214,17 @@ def search_library(termo: str, limite: int = 10, base_dir=None, index_path=None,
     base, indice = resolve_paths(base_dir, index_path)
     extensoes_norm = _normalizar_extensoes(extensoes)
     documento_norm = normalize_text(documento) if documento else None
+    autor_norm = normalize_text(autor) if autor else None
 
     if atualizar_indice:
         build_index(base, indice)
     resultados = _buscar_no_indice(
-        indice, termos, frases, limite, extensoes_norm, documento_norm
+        indice, termos, frases, limite, extensoes_norm, documento_norm,
+        autor_norm,
     )
     if resultados is None:
         resultados = _buscar_textual_direto(
-            base, termos, frases, limite, extensoes_norm, documento_norm
+            base, termos, frases, limite, extensoes_norm, documento_norm,
+            autor_norm,
         )
     return resultados

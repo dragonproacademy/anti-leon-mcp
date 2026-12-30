@@ -28,7 +28,7 @@ from contextlib import suppress
 from pathlib import Path
 
 from .extractors import extract_file, scan_library
-from .metadata import load_index_metadata, normalize_text
+from .metadata import load_index_metadata, normalize_text, sha256_file
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE_DIR = _PROJECT_ROOT / "knowledge_base"
@@ -36,6 +36,11 @@ DEFAULT_INDEX_PATH = _PROJECT_ROOT / "cache" / "knowledge_index" / "library.sqli
 DEFAULT_INVENTORY_PATH = _PROJECT_ROOT / "cache" / "inventario_inicial.sha256"
 
 SCHEMA_VERSION = 2
+
+# Achado 12: tamanho+mtime iguais só reutilizam sem conferir hash em
+# arquivo grande; até este teto o hash é conferido (troca com data
+# preservada não deixa citação velha no índice).
+MAX_HASH_INCREMENTAL_BYTES = 16 * 1024 * 1024
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT);
@@ -138,8 +143,13 @@ def connect_index(index_path: Path, *, criar: bool = True) -> sqlite3.Connection
     index_path = Path(index_path)
     if criar:
         index_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(index_path))
+    conn = sqlite3.connect(str(index_path), timeout=30.0)
     conn.row_factory = sqlite3.Row
+    # Achado 13: WAL deixa ler enquanto escreve; busy_timeout espera a
+    # trava em vez de devolver "database is locked" de cara.
+    with suppress(sqlite3.Error):
+        conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=30000")
     return conn
 
 
@@ -182,6 +192,95 @@ def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
     base, indice = resolve_paths(base_dir, index_path)
     conn = connect_index(indice)
     try:
+        # Achado 13: índice já pronto e nada mudou na base => devolve
+        # as estatísticas SEM escrever nada. Busca deixa de ser escrita
+        # toda vez e não disputa trava com outra chamada.
+        if not rebuild and indice.is_file():
+            tabelas = {
+                linha[0] for linha in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+            if {"meta", "documents", "chunks"} <= tabelas:
+                meta_atual = dict(conn.execute(
+                    "SELECT chave, valor FROM meta"
+                ))
+                definicao = _definicao_fts(conn)
+                fts5_atual = bool(definicao and "content=" in definicao)
+                meta_ok = (
+                    meta_atual.get("schema_version") == str(SCHEMA_VERSION)
+                    and meta_atual.get("base_dir") == str(base)
+                    and meta_atual.get("fts5") == ("1" if fts5_atual else "0")
+                    and (fts5_atual or not usar_fts5)
+                    and (usar_fts5 or definicao is None)
+                )
+                if meta_ok:
+                    arquivos_scan, ignorados = scan_library(base)
+                    arquivos = (
+                        arquivos_scan[:limite]
+                        if limite is not None else arquivos_scan
+                    )
+                    truncado = len(arquivos) < len(arquivos_scan)
+                    existentes = {
+                        linha["arquivo"]: linha
+                        for linha in conn.execute(
+                            "SELECT arquivo, checksum, tamanho, mtime_ns "
+                            "FROM documents"
+                        )
+                    }
+                    vistos: set[str] = set()
+                    inalterado = True
+                    for caminho in arquivos:
+                        rel = caminho.relative_to(base).as_posix()
+                        vistos.add(rel)
+                        stat = caminho.stat()
+                        anterior = existentes.get(rel)
+                        if (
+                            anterior is None
+                            or anterior["tamanho"] != stat.st_size
+                            or anterior["mtime_ns"] != stat.st_mtime_ns
+                            or (
+                                stat.st_size <= MAX_HASH_INCREMENTAL_BYTES
+                                and anterior["checksum"]
+                                != sha256_file(caminho)
+                            )
+                        ):
+                            inalterado = False
+                            break
+                    if inalterado and (
+                        truncado or not (set(existentes) - vistos)
+                    ):
+                        sem_texto: list[str] = []
+                        falhas: list[dict] = []
+                        for linha in conn.execute(
+                            "SELECT arquivo, status, erro FROM documents "
+                            "ORDER BY arquivo"
+                        ):
+                            if linha["status"] == "sem_texto":
+                                sem_texto.append(linha["arquivo"])
+                            elif linha["status"] == "erro":
+                                falhas.append({
+                                    "arquivo": linha["arquivo"],
+                                    "erro": linha["erro"],
+                                })
+                        return {
+                            "base_dir": str(base),
+                            "index_path": str(indice),
+                            "total": len(arquivos),
+                            "total_scan": len(arquivos_scan),
+                            "limite_documentos": limite,
+                            "truncado": truncado,
+                            "indexados": 0,
+                            "reutilizados": len(arquivos),
+                            "removidos_do_indice": [],
+                            "sem_texto": sem_texto,
+                            "falhas": falhas,
+                            "ignorados": ignorados,
+                            "fts5": fts5_atual,
+                            "schema_version": SCHEMA_VERSION,
+                            "schema_migrado": False,
+                        }
+
         if rebuild:
             conn.executescript(
                 _DROP_FTS
@@ -224,22 +323,27 @@ def build_index(base_dir=None, index_path=None, *, rebuild: bool = False,
                 "SELECT arquivo, checksum, tamanho, mtime_ns FROM documents"
             )
         }
-        vistos: set[str] = set()
+        vistos = set()
         indexados = reutilizados = 0
-        sem_texto: list[str] = []
-        falhas: list[dict] = []
+        sem_texto = []
+        falhas = []
 
         for caminho in arquivos:
             rel = caminho.relative_to(base).as_posix()
             vistos.add(rel)
             stat = caminho.stat()
             anterior = existentes.get(rel)
-            # PERF-001: tamanho+mtime_ns iguais => reutiliza sem
-            # re-hashear o arquivo inteiro a cada rodada.
+            # PERF-001 + achado 12: tamanho+mtime_ns iguais reutilizam,
+            # mas arquivo até o teto tem o hash conferido — conteúdo
+            # trocado com data preservada é reextraído, não citado velho.
             if (
                 anterior is not None
                 and anterior["tamanho"] == stat.st_size
                 and anterior["mtime_ns"] == stat.st_mtime_ns
+                and (
+                    stat.st_size > MAX_HASH_INCREMENTAL_BYTES
+                    or anterior["checksum"] == sha256_file(caminho)
+                )
             ):
                 reutilizados += 1
                 continue

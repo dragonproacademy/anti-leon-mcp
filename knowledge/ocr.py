@@ -109,6 +109,12 @@ def status_ocr() -> dict:
     }
 
 
+# Tetos de OCR (auditoria ponytail, achado 8): PDF gigante não trava
+# a tool nem estoura a memória; o que ficar fora é avisado no retorno.
+MAX_PAGINAS_OCR = 50
+TIMEOUT_PAGINA_OCR_S = 60
+
+
 def _resultado_base(caminho: Path, idioma: str, status: dict) -> dict:
     return {
         "disponivel": bool(status.get("disponivel")),
@@ -123,8 +129,13 @@ def _resultado_base(caminho: Path, idioma: str, status: dict) -> dict:
 
 
 def _ocr_paginas(caminho: Path, componentes: dict, pytesseract,
-                 idioma: str) -> list[dict]:
-    """Renderiza (só leitura) e roda OCR página a página."""
+                 idioma: str) -> tuple[list[dict], int | None]:
+    """Renderiza (só leitura) e roda OCR página a página.
+
+    Teto de ``MAX_PAGINAS_OCR`` páginas por chamada e prazo por página;
+    devolve ``(paginas, total_de_paginas)`` — total ``None`` quando o
+    renderizador não sabe contar antes (aí o teto ainda vale).
+    """
     paginas: list[dict] = []
     if componentes.get("pymupdf"):
         # PyMuPDF dispensa poppler e Pillow: PNG temporário por página,
@@ -134,20 +145,36 @@ def _ocr_paginas(caminho: Path, componentes: dict, pytesseract,
         fitz = importlib.import_module("fitz")
         with tempfile.TemporaryDirectory() as tmp, \
                 fitz.open(str(caminho)) as doc:
-            for numero, pagina in enumerate(doc, start=1):
+            total_paginas = len(doc)
+            for numero in range(1, min(total_paginas, MAX_PAGINAS_OCR) + 1):
                 imagem = Path(tmp) / f"pagina-{numero}.png"
-                pagina.get_pixmap(dpi=300).save(str(imagem))
+                doc[numero - 1].get_pixmap(dpi=300).save(str(imagem))
                 texto = pytesseract.image_to_string(
-                    str(imagem), lang=idioma
+                    str(imagem), lang=idioma,
+                    timeout=TIMEOUT_PAGINA_OCR_S,
                 )
                 paginas.append({"pagina": numero, "texto": texto.strip()})
-        return paginas
+        return paginas, total_paginas
     pdf2image = importlib.import_module("pdf2image")
-    imagens = pdf2image.convert_from_path(str(caminho), dpi=300)
-    for numero, imagem in enumerate(imagens, start=1):
-        texto = pytesseract.image_to_string(imagem, lang=idioma)
+    total: int | None = None
+    try:
+        total = int(pdf2image.pdfinfo_from_path(str(caminho))["Pages"])
+    except Exception:  # sem pdfinfo, o teto abaixo ainda protege
+        total = None
+    limite = min(total, MAX_PAGINAS_OCR) if total else MAX_PAGINAS_OCR
+    for numero in range(1, limite + 1):
+        # Uma página por vez: nunca todas as imagens na memória.
+        imagens = pdf2image.convert_from_path(
+            str(caminho), dpi=300,
+            first_page=numero, last_page=numero,
+        )
+        if not imagens:
+            break
+        texto = pytesseract.image_to_string(
+            imagens[0], lang=idioma, timeout=TIMEOUT_PAGINA_OCR_S
+        )
         paginas.append({"pagina": numero, "texto": texto.strip()})
-    return paginas
+    return paginas, total
 
 
 def extrair_texto_ocr_pdf(caminho, idioma: str = "por") -> dict:
@@ -198,7 +225,9 @@ def extrair_texto_ocr_pdf(caminho, idioma: str = "por") -> dict:
 
     try:
         pytesseract = importlib.import_module("pytesseract")
-        paginas = _ocr_paginas(caminho, componentes, pytesseract, idioma)
+        paginas, total_paginas = _ocr_paginas(
+            caminho, componentes, pytesseract, idioma
+        )
     except Exception as exc:  # PDF inválido, idioma ausente, poppler etc.
         resultado["erro"] = (
             f"OCR falhou ({type(exc).__name__}: {exc}). Se for idioma "
@@ -209,5 +238,13 @@ def extrair_texto_ocr_pdf(caminho, idioma: str = "por") -> dict:
 
     resultado["sucesso"] = True
     resultado["paginas"] = paginas
+    resultado["paginas_processadas"] = len(paginas)
+    resultado["paginas_total"] = total_paginas
+    if total_paginas is not None and total_paginas > len(paginas):
+        resultado["aviso"] = (
+            f"OCR limitado a {MAX_PAGINAS_OCR} páginas por chamada: "
+            f"processadas {len(paginas)} de {total_paginas}; as demais "
+            "ficaram fora desta chamada."
+        )
     resultado["texto"] = "\n\n".join(p["texto"] for p in paginas if p["texto"])
     return resultado
