@@ -4,6 +4,7 @@ on:
   push:
   pull_request:
 
+# Menor privilégio: o CI só lê o repositório (CI-001).
 permissions:
   contents: read
 
@@ -31,13 +32,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install "ruff>=0.6" "mypy>=1.11" "bandit>=1.7" "pytest>=8"
+          # Versões travadas = requirements.lock; atualizar junto com o lock.
+          pip install "ruff==0.17.8" "mypy==2.5.0" "bandit==1.9.4" "pytest==9.2.0"
 
+      # Escopo = código de produção; tests/ e knowledge_base/ ficam fora
+      # do lint/tipagem (acervo e fixtures não são código do servidor).
       - name: Ruff
         run: ruff check server.py knowledge engines
 
-      - name: Mypy (entrypoint)
-        run: mypy server.py
+      - name: Mypy
+        run: mypy server.py engines knowledge
 
       - name: Bandit
         run: bandit -r server.py knowledge engines
