@@ -34,7 +34,7 @@ def _formatar_valor(valor) -> str:
 def extract_xlsx(path: Path, arquivo_rel: str) -> ExtractedDocument:
     doc = ExtractedDocument(arquivo=arquivo_rel, extensao=path.suffix.lower())
     try:
-        from openpyxl import load_workbook  # type: ignore[import-untyped]
+        from openpyxl import load_workbook
 
         # Duas leituras: fórmulas como escritas e valores em cache.
         wb_formulas = load_workbook(
@@ -56,13 +56,19 @@ def extract_xlsx(path: Path, arquivo_rel: str) -> ExtractedDocument:
             for nome_aba in wb_formulas.sheetnames:
                 aba_f = wb_formulas[nome_aba]
                 aba_v = wb_valores[nome_aba]
-                linhas_v = {
-                    linha[0].row: linha
-                    for linha in aba_v.iter_rows()
-                    if linha
-                } if aba_v.max_row else {}
+                # Valores em fluxo, linha a linha junto com as fórmulas
+                # (achado 7): nada de guardar a aba inteira na memória.
+                iter_v = iter(aba_v.iter_rows()) if aba_v.max_row else iter(())
+                linha_v_atual = next(iter_v, ())
                 primeira_da_aba = True
                 for linha in aba_f.iter_rows():
+                    numero_atual = linha[0].row if linha else None
+                    while (
+                        linha_v_atual
+                        and numero_atual is not None
+                        and linha_v_atual[0].row < numero_atual
+                    ):
+                        linha_v_atual = next(iter_v, ())
                     celulas: list[str] = []
                     numero_linha = None
                     for celula in linha:
@@ -72,7 +78,12 @@ def extract_xlsx(path: Path, arquivo_rel: str) -> ExtractedDocument:
                         numero_linha = celula.row
                         if isinstance(valor, str) and valor.startswith("="):
                             cache = None
-                            linha_v = linhas_v.get(celula.row, ())
+                            linha_v = (
+                                linha_v_atual
+                                if linha_v_atual
+                                and linha_v_atual[0].row == celula.row
+                                else ()
+                            )
                             for celula_v in linha_v:
                                 if celula_v.column == celula.column:
                                     cache = celula_v.value

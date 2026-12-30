@@ -8,6 +8,7 @@ duplicar conteúdo. Arquivos ignorados são reportados, nunca apagados.
 from __future__ import annotations
 
 import os
+import zipfile
 from pathlib import Path
 
 from ..metadata import STATUS_ERRO, ExtractedDocument, sha256_file
@@ -31,6 +32,38 @@ EXTRACTORS = {
 }
 
 SUPPORTED_EXTENSIONS = frozenset(EXTRACTORS)
+
+# Tetos de extração (auditoria ponytail, achado 7): arquivo maior que
+# isto vira status "erro" claro em vez de travar indexação/busca.
+# DOCX/XLSX são zip: o teto de descompactado barra zip bomb.
+MAX_ARQUIVO_BYTES = 50 * 1024 * 1024
+MAX_DESCOMPACTADO_BYTES = 200 * 1024 * 1024
+_EXTENSOES_ZIP = frozenset({".docx", ".xlsx", ".xlsm"})
+
+
+def _motivo_tamanho_excedido(path: Path) -> str | None:
+    try:
+        tamanho = path.stat().st_size
+    except OSError:
+        return None  # o extrator/stat abaixo reporta a falha
+    if tamanho > MAX_ARQUIVO_BYTES:
+        return (
+            f"arquivo de {tamanho} bytes acima do teto de extração "
+            f"de {MAX_ARQUIVO_BYTES} bytes (50 MB); não extraído"
+        )
+    if path.suffix.lower() in _EXTENSOES_ZIP:
+        try:
+            with zipfile.ZipFile(path) as zf:
+                descompactado = sum(info.file_size for info in zf.infolist())
+        except (OSError, zipfile.BadZipFile):
+            return None  # arquivo inválido: o extrator reporta o erro
+        if descompactado > MAX_DESCOMPACTADO_BYTES:
+            return (
+                f"conteúdo descompactado de {descompactado} bytes acima "
+                f"do teto de {MAX_DESCOMPACTADO_BYTES} bytes (200 MB); "
+                "possível zip bomb, não extraído"
+            )
+    return None
 
 
 def scan_library(base_dir: Path) -> tuple[list[Path], list[dict]]:
@@ -120,6 +153,18 @@ def extract_file(path: Path, base_dir: Path) -> ExtractedDocument:
         doc = ExtractedDocument(arquivo=rel, extensao=path.suffix.lower())
         doc.status = STATUS_ERRO
         doc.erro = f"extensão não suportada: {path.suffix}"
+        return doc
+    motivo = _motivo_tamanho_excedido(path)
+    if motivo is not None:
+        doc = ExtractedDocument(arquivo=rel, extensao=path.suffix.lower())
+        doc.status = STATUS_ERRO
+        doc.erro = motivo
+        try:
+            stat = path.stat()
+            doc.tamanho = stat.st_size
+            doc.mtime_ns = stat.st_mtime_ns
+        except OSError:
+            pass
         return doc
     try:
         doc = extrator(path, rel)
