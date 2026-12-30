@@ -20,6 +20,14 @@ cache/inventario*.sha256
 # as notas originais ("essencial") e a lei seca (texto público). Os
 # livros integrais são LOCAIS e NUNCA devem ser versionados, publicados
 # ou enviados a terceiros (direitos autorais — ver AGENTS.md §2).
-# Não há regra de ignore aqui de propósito: nada já versionado deve ser
-# desversionado por esta via; antes de `git add knowledge_base/`, revise
-# arquivo a arquivo o que é essencial/lei seca vs. integral local.
+# Regra de ignore (auditoria ponytail-audit, achado 1): tudo ignorado por
+# padrão, liberado só o público por padrão de nome — INDEX, notas
+# essenciais originais e lei seca. Livro integral local nunca entra num
+# `git add .` distraído. Arquivo já versionado continua versionado
+# (ignore não desversiona); padrão novo de arquivo público exige liberar
+# aqui de propósito, nome a nome.
+knowledge_base/*
+!knowledge_base/.gitkeep
+!knowledge_base/INDEX.md
+!knowledge_base/essencial-*.md
+!knowledge_base/lei-*.md
