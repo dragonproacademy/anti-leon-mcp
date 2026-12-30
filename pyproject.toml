@@ -1,6 +1,8 @@
 # ANTI LEON MCP — metadados e configuração de ferramentas (CI-001).
-# A instalação de runtime continua sendo `pip install -r requirements.txt`
-# (snapshot exato em requirements.lock); este arquivo concentra ruff/mypy.
+# Dependência de runtime tem fonte única: requirements.txt (snapshot
+# exato em requirements.lock). O pyproject lê a lista dele via dynamic,
+# então `pip install -r requirements.txt` e `pip install .` não divergem.
+# mcp>=1.2.0,<2 no requirements: FastMCP mudou na v2, não atualizar sem ajustar.
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -11,19 +13,13 @@ name = "anti-leon-mcp"
 version = "3.2.0"
 description = "ANTI LEON — inteligência tributária, blindagem patrimonial e engenharia financeira (servidor MCP)"
 requires-python = ">=3.12"
-dependencies = [
-    # mcp>=1.2.0,<2: FastMCP mudou na v2 — não atualizar sem ajustar o código.
-    "mcp>=1.2.0,<2",
-    "httpx>=0.27.0",
-    "openpyxl>=3.1.5",
-    "beautifulsoup4>=4.12.3",
-    "pypdf>=4.2.0",
-    "python-docx>=1.1.0",
-    "defusedxml>=0.7.1",
-]
+dynamic = ["dependencies"]
 
 [tool.setuptools]
 py-modules = ["server"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.packages.find]
 include = ["knowledge*", "engines*"]
@@ -45,9 +41,5 @@ ignore_missing_imports = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 no_implicit_optional = true
-# O CI roda `mypy server.py` (entrypoint). knowledge/ e engines/ têm
-# tipagem parcial própria; seguir os imports sem bloquear o CI neles.
-[[tool.mypy.overrides]]
-module = ["knowledge.*", "engines.*"]
-ignore_errors = true
-follow_imports = "skip"
+# O CI roda `mypy server.py engines knowledge`: erro de tipo nas
+# engines (onde mora a conta) e em knowledge/ bloqueia igual ao server.

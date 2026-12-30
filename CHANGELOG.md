@@ -2,6 +2,30 @@
 
 Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões do projeto (metodologia + servidor). Datas em AAAA-MM-DD.
 
+## [Não lançado] — correções Must fix + Should fix + Nice to have da auditoria ponytail-audit
+
+### Corrigido
+- **Biblioteca privada fora do Git por padrão:** `.gitignore` ignora `knowledge_base/*` e libera só `.gitkeep`, `INDEX.md`, `essencial-*.md` e `lei-*.md`; livro integral local não entra num `git add .` (arquivo já versionado continua versionado).
+- **Teto de horizonte:** prazo em meses limitado a 1200 e em anos a 100 nas engines que alocam por período (econômico, patrimônio, consórcio, holding, fluxo de caixa, valuation); acima disso, erro claro em vez de matar o processo por memória.
+- **NaN/infinito recusados** na entrada das engines de economia, capital de giro, radar de vazamentos, patrimônio, holding, fluxo de caixa, cenários e comparador de regimes (validação finita única em `financial_math`).
+- **Crédito/custo fixo negativos** no comparador de regimes são recusados (invertiam a conta em silêncio).
+- **Payback conta mês de prejuízo:** fluxo negativo entra no acumulado; investimento 100 com fluxos [-50, 150] recupera em 2,0 períodos.
+- **Entregável confinado:** Word/Excel (e fallback do dashboard) resolvem o caminho final e recusam symlink que aponta pra fora de `output/`.
+- Testes de regressão dos 6 achados em `tests/test_must_fix_ponytail.py`.
+- **Extrator com teto:** arquivo acima de 50 MB e DOCX/XLSX com conteúdo descompactado acima de 200 MB (zip bomb) viram status `erro` claro sem extrair; XLSX lê valores em fluxo linha a linha, sem guardar a aba inteira.
+- **OCR com teto:** no máximo 50 páginas por chamada, prazo de 60 s por página, uma página renderizada por vez nos dois caminhos (PyMuPDF e pdf2image); retorno avisa `paginas_processadas`/`paginas_total` e o que ficou fora.
+- **Busca ordena antes de cortar:** consulta FTS5 usa `ORDER BY bm25` antes do `LIMIT`; melhor trecho não fica fora do corte de candidatos.
+- **Cruzar doutrina×lei:** cache fora do prazo de 7 dias entra com aviso **CACHE VENCIDO** em destaque e a busca legal é por termos, não pela frase inteira do assunto.
+- **Filtro por autor dentro da busca:** `search_library(autor=...)` filtra no SQL (sem acentos) antes do corte; `pesquisar_doutrina` não corta mais antes de filtrar.
+- **Índice confere hash:** arquivo até 16 MB com tamanho+data iguais tem o SHA-256 conferido na indexação incremental; troca com data preservada é reextraída.
+- **Busca sem escrita à toa:** índice pronto e base inalterada devolvem estatísticas sem escrever; SQLite em WAL com `busy_timeout` de 30 s, leitura não trava com escritor ativo.
+- Testes de regressão dos achados 7-13 em `tests/test_should_fix_ponytail.py`.
+- **Validação de número única:** valuation, leilão, consórcio e operações usam `financial_math.validar_numero_finito` (cópias locais removidas); comportamento válido igual.
+- **Texto seguro de Excel único:** `engines.dashboard.texto_seguro_excel`, importado pelo `server.py` (cópia removida).
+- **Capa duplicada removida:** `assets/anti-leon-capa.png` (mesmo hash da raiz, referenciada pelo README) apagada, -1,9 MB.
+- **CI travado e tipado:** ruff/mypy/bandit/pytest em versão exata igual ao `requirements.lock`; mypy roda `server.py engines knowledge` sem `ignore_errors` (8 erros corrigidos: anotações em OCR/indexer e `type: ignore` mortos removidos).
+- **Dependência em fonte única:** lista mora só no `requirements.txt`; `pyproject.toml` lê via `dynamic` do setuptools.
+
 ## [3.2.0] — 2026-12-21 (correções da auditoria)
 
 ### Corrigido
