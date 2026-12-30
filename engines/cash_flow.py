@@ -4,13 +4,18 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from . import financial_math
+
 __all__ = ["necessidade_de_caixa", "projetar_fluxo_caixa", "resumo_fluxo_caixa"]
 
 
 def _expandir(valor: float | Sequence[float], meses: int, nome: str) -> list[float]:
     if isinstance(valor, (int, float)):
+        financial_math.validar_numero_finito(valor, nome)
         return [float(valor)] * meses
     sequencia = [float(v) for v in valor]
+    for v in sequencia:
+        financial_math.validar_numero_finito(v, nome)
     if len(sequencia) != meses:
         raise ValueError(
             f"{nome}: sequência com {len(sequencia)} itens para {meses} meses"
@@ -30,8 +35,8 @@ def projetar_fluxo_caixa(
     valor por mês. Cada item: mês (1..N), entrada, saída, fluxo líquido e
     saldo acumulado ao fim do mês.
     """
-    if meses <= 0:
-        raise ValueError("meses deve ser positivo")
+    financial_math.validar_horizonte_meses(meses, "meses")
+    financial_math.validar_numero_finito(saldo_inicial, "saldo_inicial")
     entradas = _expandir(entradas_mensais, meses, "entradas_mensais")
     saidas = _expandir(saidas_mensais, meses, "saidas_mensais")
 

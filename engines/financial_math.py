@@ -34,6 +34,8 @@ import math
 from collections.abc import Iterable, Sequence
 
 __all__ = [
+    "MAX_HORIZONTE_ANOS",
+    "MAX_HORIZONTE_MESES",
     "acumular_ipca",
     "acumular_taxas",
     "anualizar_cdi_diaria",
@@ -48,12 +50,54 @@ __all__ = [
     "taxa_mensal_de_anual",
     "tir",
     "valor_futuro",
+    "validar_horizonte_anos",
+    "validar_horizonte_meses",
+    "validar_numero_finito",
     "valor_presente",
     "vpl",
 ]
 
+# Tetos de horizonte (auditoria ponytail-audit, achado 2): engine que
+# monta lista por mês/ano com prazo sem teto mata o processo por memória
+# num erro de unidade do chamador. 100 anos cobre qualquer planejamento.
+MAX_HORIZONTE_MESES = 1200
+MAX_HORIZONTE_ANOS = 100
+
+
+def validar_numero_finito(valor: float, nome: str) -> None:
+    """Recusa NaN/infinito/não-número (achado 3): comparação com NaN é
+    sempre falsa, então checagem ``valor < 0`` sozinha deixa NaN passar."""
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        raise ValueError(f"{nome} deve ser número; recebido {valor!r}")
+    if not math.isfinite(valor):
+        raise ValueError(f"{nome} deve ser finito; recebido {valor!r}")
+
+
+def validar_horizonte_meses(valor: int, nome: str = "horizonte_meses") -> None:
+    """Prazo em meses: inteiro em [1, MAX_HORIZONTE_MESES]."""
+    if isinstance(valor, bool) or not isinstance(valor, int):
+        raise ValueError(f"{nome} deve ser inteiro positivo; recebido {valor!r}")
+    if not 1 <= valor <= MAX_HORIZONTE_MESES:
+        raise ValueError(
+            f"{nome} deve estar entre 1 e {MAX_HORIZONTE_MESES} meses; "
+            f"recebido {valor!r}"
+        )
+
+
+def validar_horizonte_anos(
+    valor: float, nome: str = "anos", minimo: float = 0
+) -> None:
+    """Prazo em anos: número finito em [minimo, MAX_HORIZONTE_ANOS]."""
+    validar_numero_finito(valor, nome)
+    if not minimo <= valor <= MAX_HORIZONTE_ANOS:
+        raise ValueError(
+            f"{nome} deve estar entre {minimo:g} e {MAX_HORIZONTE_ANOS} "
+            f"anos; recebido {valor!r}"
+        )
+
 
 def _validar_taxa(taxa: float, nome: str = "taxa") -> None:
+    validar_numero_finito(taxa, nome)
     if taxa <= -1:
         raise ValueError(f"{nome} deve ser maior que -1 (fração); recebido {taxa!r}")
 
@@ -149,6 +193,8 @@ def vpl(taxa_desconto: float, fluxos: Sequence[float]) -> float:
     dos fluxos (fluxos mensais pedem taxa mensal).
     """
     _validar_taxa(taxa_desconto, "taxa_desconto")
+    for fluxo in fluxos:
+        validar_numero_finito(fluxo, "fluxo")
     return sum(fluxo / (1.0 + taxa_desconto) ** t for t, fluxo in enumerate(fluxos))
 
 
@@ -211,6 +257,7 @@ def _payback(
     fluxos: float | Iterable[float],
     taxa_por_periodo: float,
 ) -> float | None:
+    validar_numero_finito(investimento, "investimento")
     if investimento < 0:
         raise ValueError("investimento deve ser >= 0")
     if investimento == 0:
@@ -230,10 +277,11 @@ def _payback(
 
     acumulado = 0.0
     for periodo, fluxo in enumerate(sequencia, start=1):
+        validar_numero_finito(fluxo, "fluxo")
         fluxo_descontado = fluxo / (1.0 + taxa_por_periodo) ** periodo
-        if fluxo_descontado <= 0:
-            continue
-        if acumulado + fluxo_descontado >= investimento:
+        # Achado 5: mês de prejuízo entra no acumulado. Interpolar só
+        # dentro do mês positivo que cruza o investimento.
+        if fluxo_descontado > 0 and acumulado + fluxo_descontado >= investimento:
             restante = investimento - acumulado
             return (periodo - 1) + restante / fluxo_descontado
         acumulado += fluxo_descontado
@@ -268,6 +316,8 @@ def roi(ganho_liquido: float, investimento: float) -> float:
     menos o investimento). Ex.: investiu 1000, recebeu 1300 no total ->
     ganho_liquido=300 -> roi=0.30 (30%; use ``fracao_para_pct`` p/ exibir).
     """
+    validar_numero_finito(ganho_liquido, "ganho_liquido")
+    validar_numero_finito(investimento, "investimento")
     if investimento <= 0:
         raise ValueError("investimento deve ser positivo para calcular ROI")
     return ganho_liquido / investimento

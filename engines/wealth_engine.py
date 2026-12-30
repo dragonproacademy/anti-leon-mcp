@@ -24,8 +24,14 @@ def projetar_patrimonio(
     aporte). ``crescimento_aporte_anual`` (fração) reajusta o aporte a
     cada novo ano. Sem impostos, taxas ou inflação — premissa explícita.
     """
-    if anos <= 0:
-        raise ValueError("anos deve ser positivo")
+    financial_math.validar_horizonte_anos(anos, minimo=1)
+    for nome, valor in [
+        ("patrimonio_inicial", patrimonio_inicial),
+        ("aporte_mensal", aporte_mensal),
+        ("taxa_anual", taxa_anual),
+        ("crescimento_aporte_anual", crescimento_aporte_anual),
+    ]:
+        financial_math.validar_numero_finito(valor, nome)
     if taxa_anual <= -1:
         raise ValueError("taxa_anual deve ser maior que -1 (fração)")
     if crescimento_aporte_anual <= -1:
@@ -35,7 +41,7 @@ def projetar_patrimonio(
     patrimonio = patrimonio_inicial
     aportes_acumulados = 0.0
     projecao = []
-    for ano in range(1, anos + 1):
+    for ano in range(1, int(anos) + 1):
         aporte = aporte_mensal * (1.0 + crescimento_aporte_anual) ** (ano - 1)
         for _ in range(12):
             patrimonio = patrimonio * (1.0 + taxa_mensal) + aporte
@@ -77,11 +83,16 @@ def aporte_necessario(
 
     Retorna 0 se o patrimônio inicial capitalizado já atinge a meta.
     """
-    if anos <= 0:
-        raise ValueError("anos deve ser positivo")
+    financial_math.validar_horizonte_anos(anos, minimo=1)
+    for nome, valor in [
+        ("meta", meta),
+        ("patrimonio_inicial", patrimonio_inicial),
+        ("taxa_anual", taxa_anual),
+    ]:
+        financial_math.validar_numero_finito(valor, nome)
     if taxa_anual <= -1:
         raise ValueError("taxa_anual deve ser maior que -1 (fração)")
-    meses = anos * 12
+    meses = int(anos) * 12
     taxa_mensal = financial_math.taxa_mensal_de_anual(taxa_anual)
     inicial_capitalizado = financial_math.valor_futuro(
         patrimonio_inicial, taxa_mensal, meses

@@ -221,8 +221,10 @@ def _destino(nome_arquivo, extensao: str, padrao: str, output_dir) -> Path:
     pasta = pasta.resolve()
     pasta.mkdir(parents=True, exist_ok=True)
     caminho = (pasta / _sanitizar_nome_arquivo(nome_arquivo, extensao, padrao)).resolve()
-    if caminho.parent != pasta:  # defesa extra contra traversal
-        caminho = pasta / padrao
+    if caminho.parent != pasta:  # traversal ou symlink pra fora (achado 6)
+        caminho = (pasta / padrao).resolve()
+    if caminho.parent != pasta:
+        raise ValueError(f"destino fora de output/ recusado: {nome_arquivo!r}")
     return caminho
 
 
@@ -468,7 +470,7 @@ def gerar_dashboard_html(
 # Excel (valores, nunca fórmulas)
 # --------------------------------------------------------------------------
 
-def _texto_seguro_excel(valor):
+def texto_seguro_excel(valor):
     """Impede que texto do usuário vire fórmula ao abrir a planilha."""
     if isinstance(valor, str) and valor.lstrip()[:1] in ("=", "+", "-", "@"):
         return "'" + valor
@@ -480,7 +482,7 @@ def _celula_excel(chave: str, valor):
     if valor is None or (_eh_numero(valor) and not math.isfinite(valor)):
         return "—", None, ""
     if not _eh_numero(valor):
-        return _texto_seguro_excel(
+        return texto_seguro_excel(
             "sim" if valor is True else "não" if valor is False else str(valor)
         ), None, ""
     tipo = _tipo_da_chave(chave)
@@ -514,8 +516,8 @@ def gerar_dashboard_excel(
     """
     titulo = _validar(titulo, placar, cenarios, indicadores, premissas)
     try:
-        from openpyxl import Workbook  # type: ignore[import-untyped]
-        from openpyxl.styles import Font  # type: ignore[import-untyped]
+        from openpyxl import Workbook
+        from openpyxl.styles import Font
     except ImportError as exc:  # pragma: no cover - openpyxl está no requirements
         raise ImportError(
             "openpyxl é necessário para gerar_dashboard_excel"
@@ -529,7 +531,7 @@ def gerar_dashboard_excel(
 
         ws = wb.active
         ws.title = "Placar"
-        ws["A1"] = _texto_seguro_excel(titulo)
+        ws["A1"] = texto_seguro_excel(titulo)
         ws["A1"].font = Font(bold=True, size=14)
         ws.append([])
         ws.append(["Métrica", "Valor", "Unidade"])
@@ -555,7 +557,7 @@ def gerar_dashboard_excel(
             for celula in ws_cenarios[1]:
                 celula.font = negrito
             for nome, metricas in cenarios_norm.items():
-                linha = [_texto_seguro_excel(nome)]
+                linha = [texto_seguro_excel(nome)]
                 formatos = []
                 for chave in colunas:
                     if chave in metricas:
@@ -600,7 +602,7 @@ def gerar_dashboard_excel(
                     elif isinstance(valor, bool):
                         linha.append("sim" if valor else "não")
                     else:
-                        linha.append(_texto_seguro_excel(str(valor)))
+                        linha.append(texto_seguro_excel(str(valor)))
                 ws_ind.append(linha)
             ws_ind.freeze_panes = "A2"
 
@@ -610,7 +612,7 @@ def gerar_dashboard_excel(
         premissas_finais = _premissas_finais(placar, premissas)
         if premissas_finais:
             for premissa in premissas_finais:
-                ws_premissas.append([_texto_seguro_excel(premissa)])
+                ws_premissas.append([texto_seguro_excel(premissa)])
         else:
             ws_premissas.append(["Sem premissas informadas."])
         ws_premissas.append([])

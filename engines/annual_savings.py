@@ -5,6 +5,8 @@ Taxas em fração decimal (0.28 = 28%); ver ``engines.financial_math``.
 
 from __future__ import annotations
 
+from . import financial_math
+
 __all__ = [
     "custo_da_inercia",
     "economia_acumulada",
@@ -17,11 +19,16 @@ __all__ = [
 
 def economia_mensal(custo_atual_mensal: float, custo_novo_mensal: float) -> float:
     """Economia por mês: custo atual menos custo novo (pode ser negativa)."""
+    financial_math.validar_numero_finito(custo_atual_mensal, "custo_atual_mensal")
+    financial_math.validar_numero_finito(custo_novo_mensal, "custo_novo_mensal")
     return custo_atual_mensal - custo_novo_mensal
 
 
 def economia_anual(economia_mensal_valor: float) -> float:
     """Economia de 12 meses a partir da economia mensal (fluxo constante)."""
+    financial_math.validar_numero_finito(
+        economia_mensal_valor, "economia_mensal_valor"
+    )
     return economia_mensal_valor * 12
 
 
@@ -36,8 +43,12 @@ def economia_acumulada(
     ``crescimento_anual`` é fração (0.05 = economia cresce 5% ao ano);
     o primeiro ano não tem crescimento aplicado.
     """
-    if anos < 0:
-        raise ValueError("anos deve ser >= 0")
+    financial_math.validar_numero_finito(
+        economia_mensal_valor, "economia_mensal_valor"
+    )
+    financial_math.validar_horizonte_anos(anos)
+    financial_math.validar_numero_finito(investimento_inicial, "investimento_inicial")
+    financial_math.validar_numero_finito(crescimento_anual, "crescimento_anual")
     if crescimento_anual <= -1:
         raise ValueError("crescimento_anual deve ser maior que -1 (fração)")
     anual = economia_anual(economia_mensal_valor)
@@ -54,8 +65,7 @@ def custo_da_inercia(economia_mensal_valor: float, anos: float = 1.0) -> float:
     Se a economia mensal é negativa (agir custa mais), o custo da inércia
     também é negativo — ou seja, ficar parado economiza.
     """
-    if anos < 0:
-        raise ValueError("anos deve ser >= 0")
+    financial_math.validar_horizonte_anos(anos)
     return economia_anual(economia_mensal_valor) * anos
 
 
@@ -66,6 +76,10 @@ def faturamento_equivalente(economia_anual_valor: float, margem_liquida: float) 
     Economizar R$ 12 mil/ano com margem de 10% equivale a faturar
     R$ 120 mil a mais — sem vender nada a mais.
     """
+    financial_math.validar_numero_finito(
+        economia_anual_valor, "economia_anual_valor"
+    )
+    financial_math.validar_numero_finito(margem_liquida, "margem_liquida")
     if not 0 < margem_liquida <= 1:
         raise ValueError("margem_liquida deve ser fração em (0, 1]; ex.: 0.10 = 10%")
     return economia_anual_valor / margem_liquida
@@ -79,6 +93,7 @@ def resumo_economia(
     margem_liquida: float | None = None,
 ) -> dict:
     """Resumo da economia: mensal, anual, 1º ano, acumulada e inércia."""
+    financial_math.validar_numero_finito(investimento_inicial, "investimento_inicial")
     mensal = economia_mensal(custo_atual_mensal, custo_novo_mensal)
     anual = economia_anual(mensal)
     resumo = {

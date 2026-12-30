@@ -13,18 +13,10 @@ Reajuste da carta/parcelas (INCC/IPCA etc.) não é modelado.
 
 from __future__ import annotations
 
-import math
-
 from . import financial_math
+from .financial_math import validar_numero_finito as _validar_numero
 
 __all__ = ["analisar_consorcio"]
-
-
-def _validar_numero(valor: float, nome: str) -> None:
-    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
-        raise ValueError(f"{nome} deve ser número; recebido {valor!r}")
-    if not math.isfinite(valor):
-        raise ValueError(f"{nome} deve ser finito; recebido {valor!r}")
 
 
 def analisar_consorcio(
@@ -74,8 +66,7 @@ def analisar_consorcio(
         )
     if isinstance(prazo_meses, bool) or not isinstance(prazo_meses, int):
         raise ValueError("prazo_meses deve ser inteiro positivo")
-    if prazo_meses <= 0:
-        raise ValueError("prazo_meses deve ser positivo")
+    financial_math.validar_horizonte_meses(prazo_meses, "prazo_meses")
     if lance < 0:
         raise ValueError("lance deve ser >= 0")
     if taxa_oportunidade_anual < 0:

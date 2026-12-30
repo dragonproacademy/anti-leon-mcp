@@ -5,6 +5,8 @@ Taxas em fração decimal (0.28 = 28%); ver ``engines.financial_math``.
 
 from __future__ import annotations
 
+from . import financial_math
+
 __all__ = [
     "analisar_capital_de_giro",
     "capital_de_giro_por_ciclo",
@@ -26,6 +28,12 @@ def ciclo_financeiro_dias(
     Positivo: a empresa financia a operação. Negativo: fornecedores e
     clientes financiam a empresa.
     """
+    for nome, valor in [
+        ("prazo_recebimento_dias", prazo_recebimento_dias),
+        ("prazo_estoque_dias", prazo_estoque_dias),
+        ("prazo_pagamento_dias", prazo_pagamento_dias),
+    ]:
+        financial_math.validar_numero_finito(valor, nome)
     return prazo_recebimento_dias + prazo_estoque_dias - prazo_pagamento_dias
 
 
@@ -34,6 +42,10 @@ def capital_de_giro_por_ciclo(custo_operacional_mensal: float, ciclo_dias: float
 
     Ciclo negativo não exige capital de giro por esta via: retorna 0.
     """
+    financial_math.validar_numero_finito(
+        custo_operacional_mensal, "custo_operacional_mensal"
+    )
+    financial_math.validar_numero_finito(ciclo_dias, "ciclo_dias")
     if custo_operacional_mensal < 0:
         raise ValueError("custo_operacional_mensal deve ser >= 0")
     if ciclo_dias <= 0:
@@ -43,6 +55,12 @@ def capital_de_giro_por_ciclo(custo_operacional_mensal: float, ciclo_dias: float
 
 def capital_de_giro_reserva(custo_fixo_mensal: float, meses_reserva: float) -> float:
     """Reserva de meses de custo fixo (regra prática, alternativa ao ciclo)."""
+    financial_math.validar_numero_finito(custo_fixo_mensal, "custo_fixo_mensal")
+    financial_math.validar_numero_finito(meses_reserva, "meses_reserva")
+    if meses_reserva > financial_math.MAX_HORIZONTE_MESES:
+        raise ValueError(
+            f"meses_reserva deve ser <= {financial_math.MAX_HORIZONTE_MESES}"
+        )
     if custo_fixo_mensal < 0 or meses_reserva < 0:
         raise ValueError("custo_fixo_mensal e meses_reserva devem ser >= 0")
     return custo_fixo_mensal * meses_reserva
@@ -64,6 +82,13 @@ def colchao_split_payment(
     O imposto retido no split é o mesmo imposto devido — somar o colchão
     como despesa seria dupla contagem.
     """
+    financial_math.validar_numero_finito(faturamento_mensal, "faturamento_mensal")
+    financial_math.validar_numero_finito(aliquota, "aliquota")
+    financial_math.validar_numero_finito(meses_transicao, "meses_transicao")
+    if meses_transicao > financial_math.MAX_HORIZONTE_MESES:
+        raise ValueError(
+            f"meses_transicao deve ser <= {financial_math.MAX_HORIZONTE_MESES}"
+        )
     if faturamento_mensal < 0:
         raise ValueError("faturamento_mensal deve ser >= 0")
     if not 0 <= aliquota <= 1:

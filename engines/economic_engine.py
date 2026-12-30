@@ -24,12 +24,18 @@ def analisar_cenario(
     ``economia_mensal - custos_recorrentes_mensais``. Retorna o placar do
     caixa (dict) mais a série de fluxos mensais (t=0 é o investimento).
     """
+    for nome, valor in [
+        ("investimento_inicial", investimento_inicial),
+        ("economia_mensal", economia_mensal),
+        ("custos_recorrentes_mensais", custos_recorrentes_mensais),
+        ("taxa_desconto_anual", taxa_desconto_anual),
+    ]:
+        financial_math.validar_numero_finito(valor, nome)
     if investimento_inicial < 0:
         raise ValueError("investimento_inicial deve ser >= 0")
     if custos_recorrentes_mensais < 0:
         raise ValueError("custos_recorrentes_mensais deve ser >= 0")
-    if horizonte_meses <= 0:
-        raise ValueError("horizonte_meses deve ser positivo")
+    financial_math.validar_horizonte_meses(horizonte_meses)
     if taxa_desconto_anual <= -1:
         raise ValueError("taxa_desconto_anual deve ser maior que -1 (fração)")
 

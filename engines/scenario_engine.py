@@ -5,7 +5,7 @@ Taxas em fração (0.28 = 28%); multiplicadores são fatores (1.20 = +20%).
 
 from __future__ import annotations
 
-from . import economic_engine
+from . import economic_engine, financial_math
 
 __all__ = ["MULTIPLICADORES_PADRAO", "gerar_cenarios", "ranking_cenarios"]
 
@@ -59,6 +59,7 @@ def gerar_cenarios(
             )
         parametros = dict(cenario_base)
         for campo, fator in fatores.items():
+            financial_math.validar_numero_finito(fator, f"multiplicador {nome}.{campo}")
             if fator < 0:
                 raise ValueError(f"multiplicador negativo em '{nome}.{campo}'")
             parametros[campo] = parametros.get(campo, 0.0) * fator

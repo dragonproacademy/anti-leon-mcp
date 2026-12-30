@@ -5,7 +5,7 @@ Taxas/frações em decimal (0.28 = 28%); ver ``engines.financial_math``.
 
 from __future__ import annotations
 
-from . import annual_savings
+from . import annual_savings, financial_math
 
 __all__ = ["radar_vazamentos"]
 
@@ -35,6 +35,12 @@ def radar_vazamentos(
             raise ValueError("cada item precisa de 'nome' e 'custo_mensal'")
         custo_mensal = item["custo_mensal"]
         recuperavel = item.get("recuperavel_fracao", 1.0)
+        financial_math.validar_numero_finito(
+            custo_mensal, f"custo_mensal de {item['nome']!r}"
+        )
+        financial_math.validar_numero_finito(
+            recuperavel, f"recuperavel_fracao de {item['nome']!r}"
+        )
         if custo_mensal < 0:
             raise ValueError(f"custo_mensal negativo em {item['nome']!r}")
         if not 0 <= recuperavel <= 1:

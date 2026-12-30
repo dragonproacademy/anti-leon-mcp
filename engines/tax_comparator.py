@@ -15,6 +15,8 @@ Premissas estruturais (não negociáveis dentro do cálculo):
 
 from __future__ import annotations
 
+from . import financial_math
+
 __all__ = ["carga_efetiva", "comparar_cargas", "comparar_regimes"]
 
 _CHAVES_REGIME = {
@@ -31,6 +33,8 @@ _CHAVES_REGIME = {
 
 def carga_efetiva(imposto_anual: float, faturamento_anual: float) -> float:
     """Carga efetiva como fração do faturamento (0.12 = 12%)."""
+    financial_math.validar_numero_finito(imposto_anual, "imposto_anual")
+    financial_math.validar_numero_finito(faturamento_anual, "faturamento_anual")
     if faturamento_anual <= 0:
         raise ValueError("faturamento_anual deve ser positivo")
     return imposto_anual / faturamento_anual
@@ -67,6 +71,12 @@ def comparar_regimes(
     total anual (imposto líquido + custos fixos), o melhor regime e as
     premissas aplicadas.
     """
+    financial_math.validar_numero_finito(faturamento_anual, "faturamento_anual")
+    financial_math.validar_numero_finito(folha_anual, "folha_anual")
+    financial_math.validar_numero_finito(
+        insumos_creditaveis_anuais, "insumos_creditaveis_anuais"
+    )
+    financial_math.validar_numero_finito(aliquota_credito, "aliquota_credito")
     if faturamento_anual <= 0:
         raise ValueError("faturamento_anual deve ser positivo")
     if not regimes:
@@ -94,6 +104,20 @@ def comparar_regimes(
         _validar_fracao(base_fracao, f"base_calculo_fracao de {regime['nome']}")
         _validar_fracao(aliq_credito, f"aliquota_credito de {regime['nome']}")
         _validar_fracao(split_fracao, f"recolhimento_via_split_fracao de {regime['nome']}")
+        # Achado 4: crédito/custo fixo negativo inverte a conta em silêncio.
+        creditos_fixos = regime.get("creditos_fixos_anuais", 0.0)
+        custos_fixos = regime.get("custos_fixos_anuais", 0.0)
+        financial_math.validar_numero_finito(
+            creditos_fixos, f"creditos_fixos_anuais de {regime['nome']}"
+        )
+        financial_math.validar_numero_finito(
+            custos_fixos, f"custos_fixos_anuais de {regime['nome']}"
+        )
+        if creditos_fixos < 0 or custos_fixos < 0:
+            raise ValueError(
+                f"creditos_fixos_anuais e custos_fixos_anuais de "
+                f"{regime['nome']!r} devem ser >= 0"
+            )
 
         base = faturamento_anual * base_fracao
         imposto_bruto = base * aliquota
@@ -102,10 +126,9 @@ def comparar_regimes(
             if regime.get("gera_credito_insumos", False)
             else 0.0
         )
-        creditos_totais = credito_insumos + regime.get("creditos_fixos_anuais", 0.0)
+        creditos_totais = credito_insumos + creditos_fixos
         creditos_aplicados = min(creditos_totais, imposto_bruto)
         imposto_liquido = imposto_bruto - creditos_aplicados
-        custos_fixos = regime.get("custos_fixos_anuais", 0.0)
 
         resultados.append(
             {

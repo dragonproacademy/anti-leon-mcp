@@ -10,17 +10,11 @@ garantia de valor de mercado nem recomendação de compra/venda.
 
 from __future__ import annotations
 
-import math
 import statistics
 
+from .financial_math import validar_numero_finito as _validar_numero
+
 __all__ = ["valuation_empresa"]
-
-
-def _validar_numero(valor: float, nome: str) -> None:
-    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
-        raise ValueError(f"{nome} deve ser número; recebido {valor!r}")
-    if not math.isfinite(valor):
-        raise ValueError(f"{nome} deve ser finito; recebido {valor!r}")
 
 
 def valuation_empresa(
@@ -79,8 +73,8 @@ def valuation_empresa(
         raise ValueError("taxa_desconto_anual deve ser maior que -1 (fração: 0.12 = 12%)")
     if isinstance(anos_projecao, bool) or not isinstance(anos_projecao, int):
         raise ValueError("anos_projecao deve ser inteiro positivo")
-    if anos_projecao <= 0:
-        raise ValueError("anos_projecao deve ser positivo")
+    if anos_projecao <= 0 or anos_projecao > 100:
+        raise ValueError("anos_projecao deve estar entre 1 e 100 anos")
     if divida_liquida < 0 or caixa < 0:
         raise ValueError("divida_liquida e caixa devem ser >= 0")
 

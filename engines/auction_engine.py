@@ -12,16 +12,9 @@ renda. Conferir edital, matrícula e débitos antes de dar lance.
 
 from __future__ import annotations
 
-import math
+from .financial_math import validar_numero_finito as _validar_numero
 
 __all__ = ["analisar_leilao"]
-
-
-def _validar_numero(valor: float, nome: str) -> None:
-    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
-        raise ValueError(f"{nome} deve ser número; recebido {valor!r}")
-    if not math.isfinite(valor):
-        raise ValueError(f"{nome} deve ser finito; recebido {valor!r}")
 
 
 def analisar_leilao(

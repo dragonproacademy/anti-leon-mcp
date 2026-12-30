@@ -8,7 +8,7 @@ jurídico/tributário — validar estrutura com advogado e contador.
 
 from __future__ import annotations
 
-from . import economic_engine
+from . import economic_engine, financial_math
 
 __all__ = ["comparar_holding_locacao", "comparar_holding_sucessao"]
 
@@ -34,10 +34,19 @@ def comparar_holding_locacao(
     manutenção da holding alimentam o placar do caixa do motor econômico
     (payback da constituição, ROI, VPL).
     """
+    for nome, valor in [
+        ("aluguel_mensal", aluguel_mensal),
+        ("aliquota_pf", aliquota_pf),
+        ("aliquota_holding", aliquota_holding),
+        ("custo_manutencao_holding_anual", custo_manutencao_holding_anual),
+        ("custo_constituicao", custo_constituicao),
+        ("taxa_desconto_anual", taxa_desconto_anual),
+    ]:
+        financial_math.validar_numero_finito(valor, nome)
     if aluguel_mensal < 0 or custo_manutencao_holding_anual < 0 or custo_constituicao < 0:
         raise ValueError("aluguel e custos devem ser >= 0")
-    if anos <= 0:
-        raise ValueError("anos deve ser positivo")
+    financial_math.validar_horizonte_anos(anos, minimo=1)
+    anos = int(anos)
     _validar_aliquota(aliquota_pf, "aliquota_pf")
     _validar_aliquota(aliquota_holding, "aliquota_holding")
 
@@ -90,6 +99,16 @@ def comparar_holding_sucessao(
     informada explicitamente: holding NÃO elimina ITCMD automaticamente,
     e esta função não presume que elimine.
     """
+    for nome, valor in [
+        ("valor_patrimonio", valor_patrimonio),
+        ("aliquota_itcmd_pf", aliquota_itcmd_pf),
+        ("aliquota_sucessao_holding", aliquota_sucessao_holding),
+        ("custo_constituicao", custo_constituicao),
+        ("custo_manutencao_anual", custo_manutencao_anual),
+        ("custos_inventario_pf", custos_inventario_pf),
+    ]:
+        financial_math.validar_numero_finito(valor, nome)
+    financial_math.validar_horizonte_anos(anos_ate_sucessao, "anos_ate_sucessao")
     if valor_patrimonio < 0 or custo_constituicao < 0 or custo_manutencao_anual < 0:
         raise ValueError("patrimônio e custos devem ser >= 0")
     if custos_inventario_pf < 0 or anos_ate_sucessao < 0:
