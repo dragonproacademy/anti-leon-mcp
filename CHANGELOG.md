@@ -2,7 +2,7 @@
 
 Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões do projeto (metodologia + servidor). Datas em AAAA-MM-DD.
 
-## [Não lançado] — correções Must fix + Should fix + Nice to have da auditoria ponytail-audit
+## [3.2.1] — 2026-12-30 (correções da auditoria ponytail-audit)
 
 ### Corrigido
 - **Biblioteca privada fora do Git por padrão:** `.gitignore` ignora `knowledge_base/*` e libera só `.gitkeep`, `INDEX.md`, `essencial-*.md` e `lei-*.md`; livro integral local não entra num `git add .` (arquivo já versionado continua versionado).
