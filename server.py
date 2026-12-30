@@ -30,6 +30,8 @@ from urllib.parse import urlencode
 
 from mcp.server.fastmcp import FastMCP
 
+from engines.dashboard import texto_seguro_excel as _texto_seguro_excel
+
 __version__ = "3.2.0"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -115,11 +117,22 @@ def _validar_numero(nome: str, valor: float, minimo: float, maximo: float | None
     return numero
 
 
-def _texto_seguro_excel(valor: str) -> str:
-    """Impede que texto do usuário vire fórmula (mesma lógica do dashboard)."""
-    if isinstance(valor, str) and valor.lstrip()[:1] in ("=", "+", "-", "@"):
-        return "'" + valor
-    return valor
+def _caminho_output_confinado(nome_arquivo: str):
+    """Destino em output/ sem seguir symlink pra fora (achado 6).
+
+    Nome sanitizado não basta: ``output/x.docx`` pode ser atalho pra
+    arquivo fora de output/, e gravar nele sobrescreve o alvo. Resolve
+    o caminho final e exige o pai igual a output/ resolvido; fora
+    disso, recusa com erro estruturado da tool.
+    """
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)  # só ao gravar (PERF-004)
+    pasta = OUTPUT_DIR.resolve()
+    caminho = (pasta / nome_arquivo).resolve()
+    if caminho.parent != pasta:
+        raise ValueError(
+            f"destino fora de output/ recusado (symlink?): {nome_arquivo!r}"
+        )
+    return caminho
 
 
 # ------------------------------------------------- HTTP reutilizável (MCP-005)
@@ -579,8 +592,7 @@ def gerar_planilha_simulador_excel(
     safe_name = "".join(
         c if c.isalnum() else "_" for c in nome_empresa.strip().lower()
     ).strip("_")[:_MAX_NOME_ARQUIVO] or "empresa"
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)  # só ao gravar (PERF-004)
-    file_path = OUTPUT_DIR / f"simulador_anti_leon_{safe_name}.xlsx"
+    file_path = _caminho_output_confinado(f"simulador_anti_leon_{safe_name}.xlsx")
     wb.save(file_path)
     return f"Planilha gerada com sucesso em: {file_path.resolve()}"
 
@@ -675,8 +687,7 @@ def gerar_documento_word(titulo: str, conteudo_markdown_simples: str, nome_arqui
     safe = "".join(
         c if c.isalnum() or c in "-_" else "_" for c in segmento.lower()
     ).strip("._-")[:_MAX_NOME_ARQUIVO].strip("._-") or "documento"
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)  # só ao gravar (PERF-004)
-    caminho = OUTPUT_DIR / f"{safe}.docx"
+    caminho = _caminho_output_confinado(f"{safe}.docx")
     doc.save(str(caminho))
     return f"Documento Word gerado com sucesso em: {caminho.resolve()}"
 
@@ -858,11 +869,8 @@ def pesquisar_doutrina(assunto: str, autor: str = "", limite: int = 5) -> str | 
     limite = _limite_normalizado(limite)
     from knowledge import search_library
 
-    resultados = search_library(
-        assunto, limite=_limite_normalizado(limite * 3) if autor else limite
-    )
-    if autor:
-        resultados = [r for r in resultados if autor.lower() in str(r.get("autor", "")).lower()][:limite]
+    # Achado 11: autor filtra dentro da busca, antes do corte.
+    resultados = search_library(assunto, limite=limite, autor=autor or None)
     if not resultados:
         return f"Não foram localizados trechos pertinentes sobre '{assunto}' nos documentos pesquisáveis disponíveis."
     linhas = [f"### Doutrina — '{assunto}'\n"]
@@ -900,15 +908,29 @@ def cruzar_doutrina_legislacao(assunto: str, lei: Literal["LC_214_2025", "LC_227
     ) or "Não foram localizados trechos pertinentes nos documentos pesquisáveis disponíveis."
     cache_file = CACHE_DIR / f"{lei}.json"
     legal = "Texto legal não disponível localmente; valide em fonte oficial."
-    if cache_file.exists():
-        try:
-            dados = json.loads(cache_file.read_text(encoding="utf-8"))
-            termo = assunto.lower()
-            matches = [p for p in dados.get("paragrafos", []) if termo in p.lower()][:limite]
-            legal = "\n\n".join(matches) if matches else f"Nenhum trecho de {lei} contém '{assunto}' no cache local."
-            legal += f"\n\nFonte: cache local de {lei} ({dados.get('baixado_em','')}, origem {dados.get('url','')})."
-        except Exception as exc:  # noqa: BLE001 - reportado no texto legal
-            legal = f"Cache de {lei} ilegível: {exc}"
+    dados = _ler_cache_json(cache_file)
+    if dados is not None:
+        paragrafos = dados.get("paragrafos")
+        paragrafos = paragrafos if isinstance(paragrafos, list) else []
+        # Achado 10: busca por termos (todos no parágrafo), não pela
+        # frase inteira do assunto.
+        termos = [t for t in re.split(r"\W+", assunto.lower()) if len(t) > 2]
+        matches = [
+            p for p in paragrafos
+            if termos and all(t in p.lower() for t in termos)
+        ][:limite]
+        legal = "\n\n".join(matches) if matches else f"Nenhum trecho de {lei} contém os termos de '{assunto}' no cache local."
+        # Achado 10: mesmo prazo de 7 dias da consulta oficial; cache
+        # vencido entra com aviso em destaque, nunca em silêncio.
+        if not _cache_fresco(dados):
+            legal = (
+                "⚠️ CACHE VENCIDO: texto legal abaixo veio de cache "
+                f"local fora do prazo de 7 dias (baixado em "
+                f"{dados.get('baixado_em', 'data desconhecida')}). "
+                "Rode consultar_legislacao_oficial para atualizar antes "
+                "de fundamentar.\n\n" + legal
+            )
+        legal += f"\n\nFonte: cache local de {lei} ({dados.get('baixado_em','')}, origem {dados.get('url','')})."
     return (
         f"## 📚 Evidências da Biblioteca Privada\n\n{doutrina}\n\n"
         f"## ⚖️ Fundamentação Legal ({lei})\n\n{legal}\n\n"
