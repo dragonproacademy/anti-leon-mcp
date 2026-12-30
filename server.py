@@ -32,7 +32,7 @@ from mcp.server.fastmcp import FastMCP
 
 from engines.dashboard import texto_seguro_excel as _texto_seguro_excel
 
-__version__ = "3.2.0"
+__version__ = "3.2.1"
 
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
