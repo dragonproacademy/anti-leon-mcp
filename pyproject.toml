@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anti-leon-mcp"
-version = "3.2.0"
+version = "3.2.1"
 description = "ANTI LEON — inteligência tributária, blindagem patrimonial e engenharia financeira (servidor MCP)"
 requires-python = ">=3.12"
 dynamic = ["dependencies"]
