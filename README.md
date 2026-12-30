@@ -8,7 +8,7 @@ O ANTI LEON transforma seu agente de IA (Antigravity, Claude Code ou qualquer cl
 
 Enquanto a carga cresce, o ANTI LEON mede quanto você pode legalmente deixar de perder. **Número, lei e fluxo de caixa. Sem achismo.**
 
-**Versão 3.2.0** — Método LEÃO, biblioteca privada indexada (FTS5), engenharia econômica expandida (34 tools: regimes, holding, leilão, consórcio, valuation, cenários, capital de giro, patrimônio, PF×PJ, folha, precificação, dashboard), busca semântica local TF-IDF e OCR opcional. A 3.2.0 é a release de correções da auditoria sobre a Etapa 5 (3.1): validação de entrada, erros estruturados, cache de legislação com TTL, confinamento do OCR e suíte de testes que roda em clone limpo, sem binários de fixture (detalhe no `CHANGELOG.md`). Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
+**Versão 3.2.1** — Método LEÃO, biblioteca privada indexada (FTS5), engenharia econômica expandida (34 tools: regimes, holding, leilão, consórcio, valuation, cenários, capital de giro, patrimônio, PF×PJ, folha, precificação, dashboard), busca semântica local TF-IDF e OCR opcional. A 3.2.1 é a release de correções da auditoria ponytail-audit (19 achados: biblioteca privada fora do Git por padrão, tetos de horizonte/extrator/OCR, NaN/infinito recusados, payback com mês de prejuízo, entregável confinado, busca ordenada antes do corte, CI travado e tipado; detalhe no `CHANGELOG.md`). Histórico em [`CHANGELOG.md`](CHANGELOG.md); regras para agentes em [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -305,7 +305,7 @@ Depois, digite `/mcp` no chat (ou clique em **Refresh** no menu de MCP Servers d
 anti-leon-mcp/
 ├── server.py            # Servidor MCP (FastMCP): 7 tools legadas + tools novas + persona
 ├── SKILL.md             # Persona, Método LEÃO, triagem, Blindagem CARF, Raio-X, CFO/Family Office
-├── README.md            # Este arquivo (3.2.0)
+├── README.md            # Este arquivo (3.2.1)
 ├── CHANGELOG.md         # Histórico de versões
 ├── AGENTS.md            # Regras de preservação/método para agentes futuros
 ├── references/          # Guias modulares da skill
